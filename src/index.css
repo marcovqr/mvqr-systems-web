@@ -1,0 +1,79 @@
+
+/* ==============================
+   CONFIGURACIÓN GLOBAL
+============================== */
+
+:root {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color: #172943;
+    background: #f4f6f9;
+    font-scheme: light;
+}
+
+/* ==============================
+   CONFIGURACIÓN GENERAL
+============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ==============================
+   CONTENEDOR PRINCIPAL REACT
+============================== */
+
+#root {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* ==============================
+   ELEMENTOS GENERALES
+============================== */
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 768px) {
+    html,
+    body,
+    #root {
+        width: 100%;
+        min-height: 100%;
+    }
+}

@@ -1,0 +1,255 @@
+
+/* =========================================
+   ESTRUCTURA GENERAL DE LA APLICACIÓN
+========================================= */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6f9;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #172943;
+}
+
+.app-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+========================================= */
+
+.app-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 40px;
+}
+
+/* =========================================
+   MENÚ LATERAL
+========================================= */
+
+.app-layout .sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    padding: 25px 18px;
+    background: #172943;
+    color: white;
+}
+
+.app-layout .sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+    .app-layout .sidebar-brand img {
+        width: 175px;
+        height: 75px;
+        object-fit: contain;
+        background: white;
+        border-radius: 8px;
+    }
+
+    .app-layout .sidebar-brand span {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+.app-layout .sidebar-section {
+    margin-top: 30px;
+}
+
+.app-layout .sidebar-title {
+    display: block;
+    margin: 0 0 15px 12px;
+    color: #9caec3;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.app-layout .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.app-layout .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-radius: 7px;
+    color: #d5dfeb;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .app-layout .menu-item span {
+        width: 20px;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .app-layout .menu-item:hover,
+    .app-layout .menu-item.active {
+        background: #29496c;
+        color: white;
+    }
+
+    .app-layout .menu-item.active {
+        border-left: 3px solid #ed9a39;
+    }
+
+/* =========================================
+   PIE DEL MENÚ
+========================================= */
+
+.app-layout .sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: auto;
+    padding: 20px 10px 5px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: #9caec3;
+    font-size: 11px;
+}
+
+    .app-layout .sidebar-footer strong {
+        color: white;
+        font-size: 13px;
+    }
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.app-layout .dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 105px;
+    padding: 20px 40px;
+    background: white;
+    border-bottom: 1px solid #e8ecf1;
+}
+
+    .app-layout .dashboard-header h1 {
+        margin: 0 0 7px;
+        color: #172943;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .app-layout .dashboard-header p {
+        margin: 0;
+        color: #8491a3;
+        font-size: 13px;
+    }
+
+.app-layout .dashboard-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.app-layout .user-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e8edf3;
+    color: #1e456d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.app-layout .user-information {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.app-layout .dashboard-user strong {
+    color: #344054;
+    font-size: 12px;
+}
+
+.app-layout .dashboard-user span {
+    color: #8491a3;
+    font-size: 11px;
+}
+
+/* =========================================
+   ADAPTACIÓN A TABLETS Y CELULARES
+========================================= */
+
+@media (max-width: 768px) {
+
+    .app-layout {
+        flex-direction: column;
+    }
+
+        .app-layout .sidebar {
+            width: 100%;
+            min-width: 0;
+            min-height: auto;
+            padding: 15px;
+        }
+
+        .app-layout .sidebar-brand {
+            flex-direction: row;
+            justify-content: flex-start;
+            padding-bottom: 15px;
+        }
+
+            .app-layout .sidebar-brand img {
+                width: 100px;
+                height: 45px;
+            }
+
+        .app-layout .sidebar-section {
+            margin-top: 15px;
+        }
+
+        .app-layout .sidebar-menu {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .app-layout .menu-item {
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .app-layout .sidebar-footer {
+            display: none;
+        }
+
+        .app-layout .dashboard-header {
+            min-height: auto;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+
+    .app-content {
+        padding: 25px 20px;
+    }
+}

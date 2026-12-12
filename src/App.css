@@ -1,0 +1,271 @@
+
+* {
+    box-sizing: border-box;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+    background: linear-gradient(135deg, #D5DFEA, #E8EDF3);
+}
+.login-container {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    width: 100%;
+    max-width: 1150px;
+    min-height: 680px;
+    overflow: hidden;
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 25px 70px rgba(25, 45, 70, 0.16);
+}
+
+/* Panel corporativo */
+
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px;
+    color: #172943;
+    background: linear-gradient(145deg, #E2E8F0, #D5DFEA);
+}
+
+.brand-content {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.brand-logo {
+    width: 100%;
+    max-width: 360px;
+    max-height: 180px;
+    object-fit: contain;
+    margin-bottom: 65px;
+}
+
+.brand-message {
+    width: 100%;
+}
+
+.brand-label {
+    color: #ed9a39;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 5px;
+}
+
+
+.brand-message h1 {
+    margin: 18px 0;
+    color: #172943;
+    font-size: clamp(32px, 4vw, 45px);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+
+.brand-message p {
+    color: #64748b;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+
+
+.brand-footer {
+    margin-top: 100px;
+    color: #8491a3;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+
+/* Panel de acceso */
+
+.login-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 65px;
+    background: #ffffff;
+}
+
+.login-form-content {
+    width: 100%;
+    max-width: 380px;
+}
+
+.welcome-label {
+    color: #d78b31;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.login-heading h2 {
+    margin-top: 15px;
+    margin-bottom: 10px;
+    color: #172943;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.login-heading p {
+    margin-bottom: 38px;
+    color: #87909d;
+    font-size: 14px;
+}
+
+.login-form-panel .form-label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-input {
+    height: 49px;
+    padding: 12px 15px;
+    border: 1px solid #dce1e8;
+    border-radius: 7px;
+    font-size: 14px;
+    box-shadow: none !important;
+}
+
+    .login-input:focus {
+        border-color: #28547f;
+    }
+
+.password-container {
+    position: relative;
+}
+
+    .password-container .login-input {
+        padding-right: 85px;
+    }
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #28547f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.login-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 51px;
+    margin-top: 30px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 7px;
+    background: #1e456d;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+    .login-button:hover {
+        background: #142f4d;
+    }
+
+.login-arrow {
+    font-size: 21px;
+}
+
+.login-bottom {
+    margin-top: 65px;
+    text-align: center;
+}
+
+.login-divider {
+    height: 1px;
+    margin-bottom: 22px;
+    background: #edf0f3;
+}
+
+.login-bottom p {
+    margin-bottom: 5px;
+    color: #778191;
+    font-size: 12px;
+}
+
+.login-bottom span {
+    color: #a0a8b4;
+    font-size: 11px;
+}
+
+/* Adaptación a celulares */
+
+@media (max-width: 768px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-container {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        min-height: auto;
+    }
+
+    .login-brand {
+        min-height: 230px;
+        padding: 25px;
+    }
+
+    .brand-logo {
+        max-width: 230px;
+        max-height: 95px;
+        margin-bottom: 20px;
+    }
+
+    .brand-message h1 {
+        margin: 10px 0;
+        font-size: 26px;
+    }
+
+    .brand-message p {
+        font-size: 11px;
+    }
+
+    .brand-footer {
+        display: none;
+    }
+
+    .login-form-panel {
+        padding: 40px 25px;
+    }
+
+    .login-heading h2 {
+        font-size: 29px;
+    }
+
+    .login-bottom {
+        margin-top: 45px;
+    }
+}
