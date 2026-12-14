@@ -1,0 +1,691 @@
+
+/* ============================================================
+   MVQR SYSTEMS
+   Estilos del módulo de Cotizaciones
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Contenedor principal
+   ------------------------------------------------------------ */
+
+.cotizaciones-container {
+    padding: 25px;
+    width: 100%;
+}
+
+/* ------------------------------------------------------------
+   Encabezado
+   ------------------------------------------------------------ */
+
+.cotizaciones-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+    .cotizaciones-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .cotizaciones-header p {
+        color: #64748b;
+        margin: 0;
+        font-size: 14px;
+    }
+
+.btn-nueva-cotizacion {
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: 0.2s;
+}
+
+    .btn-nueva-cotizacion:hover {
+        background: #284e7c;
+    }
+
+/* ------------------------------------------------------------
+   Indicadores
+   ------------------------------------------------------------ */
+
+.cotizaciones-indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.indicador-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+    .indicador-card span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .indicador-card h3 {
+        margin: 5px 0 0;
+        font-size: 25px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+.indicador-icono {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.icono-total {
+    background: #eaf1fb;
+    color: #24528a;
+}
+
+.icono-borrador {
+    background: #fff4df;
+    color: #d18a15;
+}
+
+.icono-aprobada {
+    background: #e5f5ec;
+    color: #198754;
+}
+
+.icono-anulada {
+    background: #fdeaea;
+    color: #dc3545;
+}
+
+/* ------------------------------------------------------------
+   Panel principal
+   ------------------------------------------------------------ */
+
+.cotizaciones-panel {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.cotizaciones-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .cotizaciones-panel-header h4 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 5px;
+    }
+
+    .cotizaciones-panel-header span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+.btn-recargar {
+    background: #f1f5f9;
+    border: none;
+    color: #334155;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+    .btn-recargar:hover {
+        background: #e2e8f0;
+    }
+
+    .btn-recargar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+/* ------------------------------------------------------------
+   Buscador y filtros
+   ------------------------------------------------------------ */
+
+.cotizaciones-filtros {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+}
+
+.buscador-cotizaciones {
+    flex: 1;
+    position: relative;
+}
+
+    .buscador-cotizaciones i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .buscador-cotizaciones input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: 1px solid #dbe2ea;
+        border-radius: 7px;
+        outline: none;
+        font-size: 14px;
+    }
+
+        .buscador-cotizaciones input:focus,
+        .cotizaciones-filtros select:focus {
+            border-color: #315d8c;
+            box-shadow: 0 0 0 3px rgba(49, 93, 140, 0.1);
+        }
+
+.cotizaciones-filtros select {
+    min-width: 190px;
+    padding: 10px;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+    color: #334155;
+    outline: none;
+}
+
+/* ------------------------------------------------------------
+   Tabla
+   ------------------------------------------------------------ */
+
+.tabla-cotizaciones {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+    .tabla-cotizaciones thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 14px 16px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .tabla-cotizaciones tbody td {
+        padding: 15px 16px;
+        vertical-align: middle;
+        color: #334155;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .tabla-cotizaciones tbody tr:hover {
+        background: #f8fafc;
+    }
+
+/* ------------------------------------------------------------
+   Estados de cotización
+   ------------------------------------------------------------ */
+
+.estado-cotizacion {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.estado-borrador {
+    background: #fff4df;
+    color: #a66b0c;
+}
+
+.estado-aprobada {
+    background: #e5f5ec;
+    color: #198754;
+}
+
+.estado-anulada {
+    background: #fdeaea;
+    color: #dc3545;
+}
+
+.estado-convertida {
+    background: #eaf1fb;
+    color: #24528a;
+}
+
+.estado-default {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* ------------------------------------------------------------
+   Acciones
+   ------------------------------------------------------------ */
+
+.acciones-cotizacion {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+}
+
+    .acciones-cotizacion button {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: #f1f5f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+
+.accion-ver {
+    color: #2563a6;
+}
+
+    .accion-ver:hover {
+        background: #e0edfc;
+    }
+
+.accion-editar {
+    color: #c58a19;
+}
+
+    .accion-editar:hover {
+        background: #fff1d6;
+    }
+
+.accion-anular {
+    color: #dc3545;
+}
+
+    .accion-anular:hover {
+        background: #fdeaea;
+    }
+
+/* ------------------------------------------------------------
+   Pie del listado
+   ------------------------------------------------------------ */
+
+.cotizaciones-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* ------------------------------------------------------------
+   Diseño responsive
+   ------------------------------------------------------------ */
+
+@media (max-width: 992px) {
+
+    .cotizaciones-indicadores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+
+    .cotizaciones-container {
+        padding: 15px;
+    }
+
+    .cotizaciones-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .cotizaciones-indicadores {
+        grid-template-columns: 1fr;
+    }
+
+    .cotizaciones-filtros {
+        flex-direction: column;
+    }
+
+        .cotizaciones-filtros select {
+            width: 100%;
+        }
+}
+
+/* ============================================================
+   FORMULARIO DE NUEVA COTIZACIÓN
+   ============================================================ */
+
+.cotizacion-form-card {
+    background: #ffffff;
+    border: 1px solid #e8edf2;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.035);
+}
+
+.cotizacion-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+    .cotizacion-section-heading h3 {
+        margin: 0 0 5px;
+        color: #1e293b;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .cotizacion-section-heading p {
+        margin: 0;
+        color: #718096;
+        font-size: 13px;
+    }
+
+.cotizacion-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cotizacion-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.cotizacion-field-full {
+    grid-column: 1 / -1;
+}
+
+.cotizacion-field label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cotizacion-field input,
+.cotizacion-field select,
+.cotizacion-field textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    color: #263445;
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cotizacion-field textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+    .cotizacion-field input:focus,
+    .cotizacion-field select:focus,
+    .cotizacion-field textarea:focus {
+        border-color: #3976c5;
+        box-shadow: 0 0 0 3px rgba(57, 118, 197, 0.1);
+    }
+
+.cotizacion-field small {
+    color: #dc3545;
+    font-size: 12px;
+}
+
+.cotizacion-modalidad-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.cotizacion-modalidad-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #dce3eb;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+    .cotizacion-modalidad-option.selected {
+        border-color: #3976c5;
+        background: #f4f8fd;
+    }
+
+    .cotizacion-modalidad-option input {
+        margin-top: 4px;
+        accent-color: #3976c5;
+    }
+
+    .cotizacion-modalidad-option span {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .cotizacion-modalidad-option strong {
+        color: #263445;
+        font-size: 14px;
+    }
+
+    .cotizacion-modalidad-option small {
+        color: #718096;
+        font-size: 12px;
+    }
+
+.cotizacion-precio-global {
+    max-width: 360px;
+    margin-top: 22px;
+}
+
+.cotizacion-input-money {
+    display: flex;
+    align-items: center;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+    .cotizacion-input-money:focus-within {
+        border-color: #3976c5;
+        box-shadow: 0 0 0 3px rgba(57, 118, 197, 0.1);
+    }
+
+    .cotizacion-input-money span {
+        padding: 0 13px;
+        color: #64748b;
+        background: #f5f7fa;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        border-right: 1px solid #dce3eb;
+    }
+
+    .cotizacion-input-money input {
+        border: 0;
+        box-shadow: none !important;
+        border-radius: 0;
+    }
+
+.cotizacion-detalles-heading {
+    flex-wrap: wrap;
+}
+
+.btn-cotizacion-agregar,
+.btn-cotizacion-guardar {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 17px;
+    color: #ffffff;
+    background: #2868b2;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .btn-cotizacion-agregar:hover,
+    .btn-cotizacion-guardar:hover {
+        background: #1e528f;
+    }
+
+.btn-cotizacion-eliminar {
+    border: 1px solid #f0c9c9;
+    border-radius: 6px;
+    padding: 6px 11px;
+    color: #c03939;
+    background: #ffffff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+    .btn-cotizacion-eliminar:hover {
+        background: #fff5f5;
+    }
+
+.cotizacion-detalle-item {
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid #e5eaf0;
+    border-radius: 9px;
+    background: #fbfcfe;
+}
+
+.cotizacion-detalle-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+    .cotizacion-detalle-top strong {
+        color: #344054;
+        font-size: 14px;
+    }
+
+.cotizacion-detalles-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 35px 15px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    color: #64748b;
+    text-align: center;
+}
+
+    .cotizacion-detalles-vacio strong {
+        color: #344054;
+        font-size: 14px;
+    }
+
+    .cotizacion-detalles-vacio span {
+        font-size: 12px;
+    }
+
+.cotizacion-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 5px 0 25px;
+}
+
+.btn-cotizacion-secundario {
+    padding: 10px 17px;
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .btn-cotizacion-secundario:hover {
+        background: #f8fafc;
+    }
+
+    .btn-cotizacion-guardar:disabled,
+    .btn-cotizacion-secundario:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+.cotizacion-cargando {
+    padding: 40px;
+    color: #64748b;
+    text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 768px) {
+
+    .cotizacion-form-card {
+        padding: 17px;
+    }
+
+    .cotizacion-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cotizacion-field-full {
+        grid-column: auto;
+    }
+
+    .cotizacion-modalidad-options {
+        grid-template-columns: 1fr;
+    }
+
+    .cotizacion-detalles-heading {
+        align-items: flex-start;
+    }
+
+    .cotizacion-form-actions {
+        flex-direction: column-reverse;
+    }
+
+        .cotizacion-form-actions button {
+            width: 100%;
+        }
+}

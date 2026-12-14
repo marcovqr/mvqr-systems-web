@@ -3,7 +3,7 @@ import { NavLink } from 'react-router'
 
 function Sidebar() {
 
-    // Opciones principales del menú
+    // Opciones principales del menú.
     const opcionesMenu = [
         {
             titulo: 'Dashboard',
@@ -16,9 +16,14 @@ function Sidebar() {
             icono: '♙'
         },
         {
+            titulo: 'Categorías de productos',
+            ruta: '/categorias-productos',
+            icono: '▤'
+        },
+        {
             titulo: 'Productos y servicios',
             ruta: '/productos',
-            icono: '▤'
+            icono: '▧'
         },
         {
             titulo: 'Cotizaciones',
@@ -61,7 +66,7 @@ function Sidebar() {
 
                 <nav className="sidebar-menu">
 
-                    {opcionesMenu.map((opcion) => (
+                    {opcionesMenu.map(opcion => (
 
                         <NavLink
                             key={opcion.ruta}

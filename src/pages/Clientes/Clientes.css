@@ -1,0 +1,370 @@
+
+/* =========================================
+   PÁGINA DE CLIENTES
+========================================= */
+
+.clientes-page {
+    width: 100%;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.clientes-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+    .clientes-heading h2 {
+        margin: 0 0 8px;
+        color: #172943;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .clientes-heading p {
+        margin: 0;
+        color: #8491a3;
+        font-size: 13px;
+    }
+
+/* =========================================
+   BOTÓN NUEVO CLIENTE
+========================================= */
+
+.btn-nuevo-cliente {
+    min-height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 7px;
+    background: #1e456d;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    .btn-nuevo-cliente:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+/* =========================================
+   BÚSQUEDA
+========================================= */
+
+.clientes-toolbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 18px;
+    border: 1px solid #e8ecf1;
+    border-radius: 10px;
+    background: white;
+}
+
+.clientes-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 450px;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #dce1e8;
+    border-radius: 7px;
+}
+
+    .clientes-search span {
+        color: #8491a3;
+        font-size: 22px;
+    }
+
+    .clientes-search input {
+        width: 100%;
+        border: none;
+        outline: none;
+        color: #344054;
+        font-size: 13px;
+    }
+
+        .clientes-search input::placeholder {
+            color: #a0a8b4;
+        }
+
+/* =========================================
+   TABLA
+========================================= */
+
+.clientes-table-container {
+    overflow-x: auto;
+    border: 1px solid #e8ecf1;
+    border-radius: 10px;
+    background: white;
+}
+
+.clientes-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .clientes-table thead {
+        background: #f8fafc;
+    }
+
+    .clientes-table th {
+        padding: 16px;
+        border-bottom: 1px solid #e8ecf1;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+/* =========================================
+   ESTADO VACÍO
+========================================= */
+
+.clientes-empty {
+    height: 230px;
+    text-align: center;
+}
+
+.clientes-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 13px;
+    border-radius: 10px;
+    background: #e7f0fc;
+    color: #2863a5;
+    font-size: 25px;
+}
+
+.clientes-empty strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #344054;
+    font-size: 13px;
+}
+
+.clientes-empty span {
+    display: block;
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .clientes-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .btn-nuevo-cliente {
+        width: 100%;
+    }
+
+    .clientes-toolbar {
+        padding: 12px;
+    }
+
+    .clientes-search {
+        max-width: 100%;
+    }
+}
+
+/* =========================================
+   MODAL DE CLIENTES
+========================================= */
+
+.cliente-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 30, 50, 0.55);
+}
+
+.cliente-modal {
+    width: 100%;
+    max-width: 850px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================
+   ENCABEZADO DEL MODAL
+========================================= */
+
+.cliente-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e8ecf1;
+}
+
+    .cliente-modal-header h2 {
+        margin: 0 0 6px;
+        color: #172943;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .cliente-modal-header p {
+        margin: 0;
+        color: #8491a3;
+        font-size: 13px;
+    }
+
+.cliente-modal-close {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 7px;
+    background: #f1f4f8;
+    color: #64748b;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* =========================================
+   FORMULARIO
+========================================= */
+
+.cliente-form {
+    padding: 25px 28px;
+}
+
+.cliente-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.cliente-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cliente-field-full {
+    grid-column: 1 / -1;
+}
+
+.cliente-field label {
+    color: #344054;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cliente-field input,
+.cliente-field select,
+.cliente-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #dce1e8;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    color: #344054;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.cliente-field textarea {
+    resize: vertical;
+}
+
+    .cliente-field input:focus,
+    .cliente-field select:focus,
+    .cliente-field textarea:focus {
+        border-color: #28547f;
+        box-shadow: 0 0 0 3px rgba(40, 84, 127, 0.08);
+    }
+
+/* =========================================
+   BOTONES DEL FORMULARIO
+========================================= */
+
+.cliente-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e8ecf1;
+}
+
+.cliente-btn-cancelar,
+.cliente-btn-guardar {
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cliente-btn-cancelar {
+    border: 1px solid #dce1e8;
+    background: white;
+    color: #64748b;
+}
+
+.cliente-btn-guardar {
+    border: none;
+    background: #1e456d;
+    color: white;
+}
+
+/* =========================================
+   RESPONSIVE DEL MODAL
+========================================= */
+
+@media (max-width: 600px) {
+
+    .cliente-modal-overlay {
+        padding: 10px;
+    }
+
+    .cliente-modal-header,
+    .cliente-form {
+        padding: 18px;
+    }
+
+    .cliente-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cliente-field-full {
+        grid-column: auto;
+    }
+
+    .cliente-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cliente-btn-cancelar,
+    .cliente-btn-guardar {
+        width: 100%;
+    }
+}

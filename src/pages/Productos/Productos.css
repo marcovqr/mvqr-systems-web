@@ -1,0 +1,98 @@
+
+.productos-contenedor {
+    width: 100%;
+}
+
+.productos-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+    .productos-encabezado h2 {
+        margin-bottom: 5px;
+        font-size: 1.6rem;
+        font-weight: 600;
+    }
+
+    .productos-encabezado p {
+        margin-bottom: 0;
+    }
+
+.productos-filtros {
+    background-color: #ffffff;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.productos-tabla-contenedor {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+    .productos-tabla-contenedor .table {
+        margin-bottom: 0;
+    }
+
+    .productos-tabla-contenedor thead th {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .productos-tabla-contenedor td {
+        vertical-align: middle;
+    }
+
+.productos-acciones {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.productos-total {
+    margin-top: 14px;
+    text-align: right;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.productos-contenedor .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.productos-contenedor .card-header {
+    padding: 18px 20px;
+}
+
+.productos-contenedor .card-body {
+    padding: 22px;
+}
+
+@media (max-width: 768px) {
+    .productos-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+        .productos-encabezado button {
+            width: 100%;
+        }
+
+    .productos-acciones {
+        justify-content: flex-start;
+        min-width: 190px;
+    }
+
+    .productos-contenedor .card-body {
+        padding: 15px;
+    }
+}

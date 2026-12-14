@@ -1,0 +1,164 @@
+
+/* Página principal de categorías */
+.categorias-page {
+    width: 100%;
+}
+
+/* Encabezado */
+.categorias-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+    .categorias-heading h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #263445;
+    }
+
+    .categorias-heading p {
+        color: #7b8794;
+        margin-bottom: 0;
+    }
+
+/* Botón nueva categoría */
+.btn-nueva-categoria {
+    background-color: #263f5c;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .btn-nueva-categoria:hover {
+        background-color: #1b3048;
+    }
+
+/* Barra de búsqueda */
+.categorias-toolbar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.categorias-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid #e1e6ec;
+    border-radius: 8px;
+    padding: 0 14px;
+    width: 100%;
+    max-width: 480px;
+}
+
+    .categorias-search span {
+        font-size: 23px;
+        color: #8b96a3;
+    }
+
+    .categorias-search input {
+        width: 100%;
+        height: 44px;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+/* Contenedor de la tabla */
+.categorias-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5e9ef;
+    border-radius: 10px;
+}
+
+/* Tabla */
+.categorias-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+    .categorias-table thead {
+        background: #f7f9fb;
+    }
+
+    .categorias-table th {
+        color: #637083;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid #e7ebf0;
+    }
+
+    .categorias-table td {
+        padding: 15px 16px;
+        color: #39485a;
+        font-size: 14px;
+        border-bottom: 1px solid #edf0f3;
+        vertical-align: middle;
+    }
+
+    .categorias-table tbody tr:hover {
+        background: #fafbfd;
+    }
+
+    .categorias-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+/* Estado vacío */
+.categorias-empty {
+    text-align: center !important;
+    padding: 55px 20px !important;
+}
+
+.categorias-empty-icon {
+    font-size: 35px;
+    color: #9aa7b5;
+    margin-bottom: 12px;
+}
+
+.categorias-empty strong,
+.categorias-empty span {
+    display: block;
+}
+
+.categorias-empty strong {
+    color: #39485a;
+    margin-bottom: 7px;
+}
+
+.categorias-empty span {
+    color: #8994a2;
+    font-size: 13px;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 768px) {
+
+    .categorias-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .btn-nueva-categoria {
+        width: 100%;
+    }
+
+    .categorias-search {
+        max-width: 100%;
+    }
+}

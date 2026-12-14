@@ -1,144 +1,160 @@
 
+import { Link } from 'react-router'
 import './Dashboard.css'
 
 function Dashboard() {
+
     return (
-        <div className="dashboard-container">
+        <div className="dashboard-content">
 
-            {/* Menú lateral */}
-            <aside className="sidebar">
+            {/* =====================================
+                ENCABEZADO DEL RESUMEN
+            ===================================== */}
 
-                <div className="sidebar-brand">
-                    <img
-                        src="/images/vq-construction-logo.png"
-                        alt="VQ Construction"
-                    />
-                    <span>MVQR Systems</span>
+            <div className="content-heading">
+
+                <div>
+                    <h2>Resumen general</h2>
+
+                    <p>
+                        Conoce el estado actual de tu negocio.
+                    </p>
                 </div>
 
-                <div className="sidebar-section">
-                    <span className="sidebar-title">MENÚ PRINCIPAL</span>
+                <span className="dashboard-date">
+                    Panel de control
+                </span>
 
-                    <nav className="sidebar-menu">
-                        <a href="#" className="menu-item active">
-                            <span>▦</span>
-                            Inicio
-                        </a>
+            </div>
 
-                        <a href="#" className="menu-item">
-                            <span>♙</span>
-                            Clientes
-                        </a>
+            {/* =====================================
+                INDICADORES PRINCIPALES
+            ===================================== */}
 
-                        <a href="#" className="menu-item">
-                            <span>▤</span>
-                            Productos y servicios
-                        </a>
+            <section className="dashboard-cards">
 
-                        <a href="#" className="menu-item">
-                            <span>▣</span>
-                            Cotizaciones
-                        </a>
+                <div className="dashboard-card">
 
-                        <a href="#" className="menu-item">
-                            <span>▧</span>
-                            Proyectos
-                        </a>
+                    <div className="card-icon blue">♙</div>
 
-                        <a href="#" className="menu-item">
-                            <span>▥</span>
-                            Reportes
-                        </a>
-                    </nav>
+                    <span>Clientes registrados</span>
+
+                    <strong>--</strong>
+
+                    <small>Clientes en el sistema</small>
+
                 </div>
 
-                <div className="sidebar-footer">
-                    <span>Powered by</span>
-                    <strong>MVQR Systems</strong>
+                <div className="dashboard-card">
+
+                    <div className="card-icon orange">▤</div>
+
+                    <span>Cotizaciones pendientes</span>
+
+                    <strong>--</strong>
+
+                    <small>Por revisar o aprobar</small>
+
                 </div>
 
-            </aside>
+                <div className="dashboard-card">
 
-            {/* Área principal */}
-            <main className="dashboard-main">
+                    <div className="card-icon green">▧</div>
 
-                <header className="dashboard-header">
+                    <span>Proyectos activos</span>
+
+                    <strong>--</strong>
+
+                    <small>Proyectos en ejecución</small>
+
+                </div>
+
+                <div className="dashboard-card">
+
+                    <div className="card-icon purple">▣</div>
+
+                    <span>Productos y servicios</span>
+
+                    <strong>--</strong>
+
+                    <small>Elementos registrados</small>
+
+                </div>
+
+            </section>
+
+            {/* =====================================
+                ACCESOS RÁPIDOS
+            ===================================== */}
+
+            <section className="quick-access">
+
+                <h2>Accesos rápidos</h2>
+
+                <div className="quick-access-grid">
+
+                    <Link
+                        to="/cotizaciones"
+                        className="quick-access-link"
+                    >
+                        <span>+</span>
+                        Nueva cotización
+                    </Link>
+
+                    <Link
+                        to="/clientes"
+                        className="quick-access-link"
+                    >
+                        <span>+</span>
+                        Registrar cliente
+                    </Link>
+
+                    <Link
+                        to="/proyectos"
+                        className="quick-access-link"
+                    >
+                        <span>+</span>
+                        Crear proyecto
+                    </Link>
+
+                </div>
+
+            </section>
+
+            {/* =====================================
+                ACTIVIDAD RECIENTE
+            ===================================== */}
+
+            <section className="recent-activity">
+
+                <div className="activity-heading">
+
                     <div>
-                        <h1>Panel principal</h1>
-                        <p>Bienvenido a tu espacio de trabajo.</p>
+                        <h2>Actividad reciente</h2>
+
+                        <p>
+                            Últimos movimientos registrados en el sistema.
+                        </p>
                     </div>
 
-                    <div className="dashboard-user">
-                        <div className="user-avatar">A</div>
-                        <div>
-                            <strong>Administrador</strong>
-                            <span>Usuario del sistema</span>
-                        </div>
-                    </div>
-                </header>
+                </div>
 
+                <div className="activity-empty">
 
-                <section className="dashboard-content">
-
-                    <div className="content-heading">
-                        <div>
-                            <h2>Resumen general</h2>
-                            <p>Conoce el estado actual de tu negocio.</p>
-                        </div>
-
-                        <span className="dashboard-date">
-                            Panel de control
-                        </span>
+                    <div className="activity-empty-icon">
+                        ▤
                     </div>
 
-                    {/* Indicadores principales */}
-                    <div className="dashboard-cards">
+                    <strong>No hay actividades registradas</strong>
 
-                        <div className="dashboard-card">
-                            <div className="card-icon blue">▤</div>
-                            <span>Cotizaciones pendientes</span>
-                            <strong>12</strong>
-                            <small>Por revisar o aprobar</small>
-                        </div>
+                    <span>
+                        Aquí podrás consultar los últimos movimientos
+                        realizados en MVQR Systems.
+                    </span>
 
-                        <div className="dashboard-card">
-                            <div className="card-icon orange">▣</div>
-                            <span>Proyectos en ejecución</span>
-                            <strong>8</strong>
-                            <small>Proyectos activos</small>
-                        </div>
+                </div>
 
-                        <div className="dashboard-card">
-                            <div className="card-icon green">♙</div>
-                            <span>Clientes registrados</span>
-                            <strong>36</strong>
-                            <small>Clientes en el sistema</small>
-                        </div>
-
-                        <div className="dashboard-card">
-                            <div className="card-icon purple">$</div>
-                            <span>Ventas del mes</span>
-                            <strong>$24,500</strong>
-                            <small>Valor ilustrativo</small>
-                        </div>
-
-                    </div>
-
-                    {/* Accesos rápidos */}
-                    <div className="quick-access">
-                        <h2>Accesos rápidos</h2>
-
-                        <div className="quick-access-grid">
-                            <button type="button">+ Nueva cotización</button>
-                            <button type="button">+ Registrar cliente</button>
-                            <button type="button">+ Crear proyecto</button>
-                        </div>
-                    </div>
-
-                </section>
-
-
-            </main>
+            </section>
 
         </div>
     )

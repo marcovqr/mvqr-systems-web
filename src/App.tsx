@@ -2,9 +2,19 @@
 import { useState, type FormEvent } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router'
 
-import './App.css'
+import Dashboard from './pages/Dashboard'
+import Clientes from './pages/Clientes/Clientes'
+import CategoriasProductos from './pages/CategoriasProductos/CategoriasProductos'
+import Productos from './pages/Productos/Productos'
+
+import CotizacionesPage from './pages/Cotizaciones/CotizacionesPage'
+import CotizacionNuevaPage from './pages/Cotizaciones/CotizacionNuevaPage'
+import CotizacionDetallePage from './pages/Cotizaciones/CotizacionDetallePage'
 
 import MainLayout from './layouts/MainLayout'
+import { authService } from './services/authService'
+
+import './App.css'
 
 // =============================================
 // PANTALLA DE LOGIN
@@ -15,13 +25,45 @@ function LoginPage() {
     const navigate = useNavigate()
 
     const [mostrarPassword, setMostrarPassword] = useState(false)
+    const [identificador, setIdentificador] = useState('')
+    const [password, setPassword] = useState('')
+    const [cargando, setCargando] = useState(false)
+    const [error, setError] = useState('')
 
     // Procesar el ingreso al sistema.
-    const manejarIngreso = (event: FormEvent<HTMLFormElement>) => {
+    const manejarIngreso = async (event: FormEvent<HTMLFormElement>) => {
+
         event.preventDefault()
 
-        // Navegación provisional hasta conectar el Login con el Backend.
-        navigate('/dashboard')
+        setError('')
+        setCargando(true)
+
+        try {
+
+            // Enviar las credenciales al backend.
+            const respuesta = await authService.login({
+                identificador,
+                password
+            })
+
+            // Guardar el token JWT y los datos del usuario.
+            localStorage.setItem('mvqr_token', respuesta.accessToken)
+            localStorage.setItem('mvqr_usuario', JSON.stringify(respuesta))
+
+            // Ingresar al Dashboard.
+            navigate('/dashboard')
+
+        } catch (error) {
+
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : 'No fue posible iniciar sesión.'
+            )
+
+        } finally {
+            setCargando(false)
+        }
     }
 
     return (
@@ -95,6 +137,8 @@ function LoginPage() {
                                     id="usuario"
                                     placeholder="Ingresa tu usuario"
                                     autoComplete="username"
+                                    value={identificador}
+                                    onChange={e => setIdentificador(e.target.value)}
                                     required
                                 />
 
@@ -114,15 +158,15 @@ function LoginPage() {
                                         id="password"
                                         placeholder="Ingresa tu contraseña"
                                         autoComplete="current-password"
+                                        value={password}
+                                        onChange={e => setPassword(e.target.value)}
                                         required
                                     />
 
                                     <button
                                         type="button"
                                         className="password-toggle"
-                                        onClick={() =>
-                                            setMostrarPassword(!mostrarPassword)
-                                        }
+                                        onClick={() => setMostrarPassword(!mostrarPassword)}
                                         aria-label={
                                             mostrarPassword
                                                 ? 'Ocultar contraseña'
@@ -136,9 +180,23 @@ function LoginPage() {
 
                             </div>
 
-                            <button type="submit" className="login-button">
-                                Iniciar sesión
-                                <span className="login-arrow">→</span>
+                            {/* Mensaje de error */}
+                            {error && (
+                                <div className="alert alert-danger" role="alert">
+                                    {error}
+                                </div>
+                            )}
+
+                            <button
+                                type="submit"
+                                className="login-button"
+                                disabled={cargando}
+                            >
+                                {cargando ? 'Ingresando...' : 'Iniciar sesión'}
+
+                                {!cargando && (
+                                    <span className="login-arrow">→</span>
+                                )}
                             </button>
 
                         </form>
@@ -168,49 +226,18 @@ function LoginPage() {
 }
 
 // =============================================
-// DASHBOARD PROVISIONAL
+// PROTECCIÓN DE RUTAS
 // =============================================
 
-function DashboardInicio() {
+function RutaProtegida() {
 
-    return (
-        <section>
-            <h2>Resumen general</h2>
+    const token = localStorage.getItem('mvqr_token')
 
-            <p>
-                Bienvenido al panel principal de MVQR Systems.
-            </p>
+    if (!token) {
+        return <Navigate to="/" replace />
+    }
 
-            <div className="dashboard-cards">
-
-                <div className="dashboard-card">
-                    <span>Clientes registrados</span>
-                    <strong>--</strong>
-                    <small>Información pendiente de conexión</small>
-                </div>
-
-                <div className="dashboard-card">
-                    <span>Cotizaciones</span>
-                    <strong>--</strong>
-                    <small>Información pendiente de conexión</small>
-                </div>
-
-                <div className="dashboard-card">
-                    <span>Proyectos activos</span>
-                    <strong>--</strong>
-                    <small>Información pendiente de conexión</small>
-                </div>
-
-                <div className="dashboard-card">
-                    <span>Productos y servicios</span>
-                    <strong>--</strong>
-                    <small>Información pendiente de conexión</small>
-                </div>
-
-            </div>
-
-        </section>
-    )
+    return <MainLayout />
 }
 
 // =============================================
@@ -225,27 +252,44 @@ function App() {
             {/* Pantalla de acceso */}
             <Route path="/" element={<LoginPage />} />
 
-            {/* Estructura general de la aplicación */}
-            <Route element={<MainLayout />}>
+            {/* Estructura protegida de la aplicación */}
+            <Route element={<RutaProtegida />}>
 
                 <Route
                     path="/dashboard"
-                    element={<DashboardInicio />}
+                    element={<Dashboard />}
                 />
 
                 <Route
                     path="/clientes"
-                    element={<h2>Módulo de Clientes</h2>}
+                    element={<Clientes />}
+                />
+
+                <Route
+                    path="/categorias-productos"
+                    element={<CategoriasProductos />}
                 />
 
                 <Route
                     path="/productos"
-                    element={<h2>Módulo de Productos y Servicios</h2>}
+                    element={<Productos />}
                 />
+
+                {/* MÓDULO DE COTIZACIONES */}
 
                 <Route
                     path="/cotizaciones"
-                    element={<h2>Módulo de Cotizaciones</h2>}
+                    element={<CotizacionesPage />}
+                />
+
+                <Route
+                    path="/cotizaciones/nueva"
+                    element={<CotizacionNuevaPage />}
+                />
+
+                <Route
+                    path="/cotizaciones/:id"
+                    element={<CotizacionDetallePage />}
                 />
 
                 <Route
