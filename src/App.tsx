@@ -10,6 +10,7 @@ import Productos from './pages/Productos/Productos'
 import CotizacionesPage from './pages/Cotizaciones/CotizacionesPage'
 import CotizacionNuevaPage from './pages/Cotizaciones/CotizacionNuevaPage'
 import CotizacionDetallePage from './pages/Cotizaciones/CotizacionDetallePage'
+import CotizacionEditarPage from './pages/Cotizaciones/CotizacionEditarPage'
 
 import MainLayout from './layouts/MainLayout'
 import { authService } from './services/authService'
@@ -290,6 +291,11 @@ function App() {
                 <Route
                     path="/cotizaciones/:id"
                     element={<CotizacionDetallePage />}
+                />
+
+                <Route
+                    path="/cotizaciones/:id/editar"
+                    element={<CotizacionEditarPage />}
                 />
 
                 <Route

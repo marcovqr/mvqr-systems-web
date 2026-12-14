@@ -45,11 +45,9 @@ function CotizacionNuevaPage() {
     const [detalles, setDetalles] =
         useState<CotizacionDetalleCrearDto[]>([]);
 
-    const [busquedas, setBusquedas] =
-        useState<Record<number, string>>({});
-
     const [cargandoDatos, setCargandoDatos] = useState(true);
     const [guardando, setGuardando] = useState(false);
+
     const [error, setError] = useState("");
 
     //#endregion
@@ -147,25 +145,6 @@ function CotizacionNuevaPage() {
         setDetalles(actuales =>
             actuales.filter((_, posicion) => posicion !== indice)
         );
-
-        setBusquedas(actuales => {
-
-            const nuevasBusquedas: Record<number, string> = {};
-
-            Object.entries(actuales).forEach(([clave, valor]) => {
-
-                const posicion = Number(clave);
-
-                if (posicion < indice) {
-                    nuevasBusquedas[posicion] = valor;
-                } else if (posicion > indice) {
-                    nuevasBusquedas[posicion - 1] = valor;
-                }
-
-            });
-
-            return nuevasBusquedas;
-        });
     };
 
     const cambiarTipoDetalle = (
@@ -179,56 +158,30 @@ function CotizacionNuevaPage() {
             codigo: null,
             descripcion: "",
             unidadMedida: "Unidad",
-            precioUnitario: 0,
-            impuestoId: null,
-            descuentoPorcentaje: 0
-        });
-
-        setBusquedas(actuales => ({
-            ...actuales,
-            [indice]: ""
-        }));
-    };
-
-    const buscarCatalogo = (
-        indice: number,
-        texto: string
-    ) => {
-
-        setBusquedas(actuales => ({
-            ...actuales,
-            [indice]: texto
-        }));
-
-        actualizarDetalle(indice, {
-            productoId: null,
-            codigo: null,
-            descripcion: texto,
-            unidadMedida: "Unidad",
             precioUnitario: 0
         });
     };
 
-    const obtenerResultados = (texto: string) => {
-
-        const termino = texto.trim().toLowerCase();
-
-        if (!termino) return [];
-
-        return productos
-            .filter(producto =>
-                producto.codigo.toLowerCase().includes(termino) ||
-                producto.nombre.toLowerCase().includes(termino) ||
-                (producto.descripcion ?? "").toLowerCase().includes(termino) ||
-                producto.nombreCategoria.toLowerCase().includes(termino)
-            )
-            .slice(0, 10);
-    };
-
     const seleccionarProducto = (
         indice: number,
-        producto: ProductoRespuestaDto
+        productoIdSeleccionado: string
     ) => {
+
+        const producto = productos.find(
+            item => item.id === Number(productoIdSeleccionado)
+        );
+
+        if (!producto) {
+            actualizarDetalle(indice, {
+                productoId: null,
+                codigo: null,
+                descripcion: "",
+                unidadMedida: "Unidad",
+                precioUnitario: 0
+            });
+
+            return;
+        }
 
         actualizarDetalle(indice, {
             productoId: producto.id,
@@ -239,11 +192,6 @@ function CotizacionNuevaPage() {
             impuestoId: null,
             descuentoPorcentaje: 0
         });
-
-        setBusquedas(actuales => ({
-            ...actuales,
-            [indice]: `${producto.codigo} - ${producto.nombre}`
-        }));
     };
 
     //#endregion
@@ -268,30 +216,41 @@ function CotizacionNuevaPage() {
                 setError("Ingrese un precio global mayor que cero.");
                 return false;
             }
-        }
 
-        if (detalles.length === 0) {
-            setError("Agregue al menos una actividad, producto o servicio.");
-            return false;
-        }
+            if (detalles.length === 0) {
+                setError("Agregue al menos una actividad a la cotización global.");
+                return false;
+            }
 
-        const detalleInvalido = detalles.some(detalle =>
-            !detalle.descripcion.trim() ||
-            (
-                modalidad === "Desglosada" &&
-                (detalle.cantidad <= 0 || detalle.precioUnitario < 0)
-            )
-        );
-
-        if (detalleInvalido) {
-
-            setError(
-                modalidad === "Global"
-                    ? "Todos los detalles deben tener una descripción."
-                    : "Revise los detalles. La descripción es obligatoria y la cantidad debe ser mayor que cero."
+            const actividadInvalida = detalles.some(detalle =>
+                !detalle.descripcion.trim()
             );
 
-            return false;
+            if (actividadInvalida) {
+                setError("Ingrese la descripción de todas las actividades.");
+                return false;
+            }
+
+        } else {
+
+            if (detalles.length === 0) {
+                setError("Agregue al menos un detalle a la cotización.");
+                return false;
+            }
+
+            const detalleInvalido = detalles.some(detalle =>
+                !detalle.descripcion.trim() ||
+                detalle.cantidad <= 0 ||
+                detalle.precioUnitario < 0
+            );
+
+            if (detalleInvalido) {
+                setError(
+                    "Revise los detalles. La descripción es obligatoria y la cantidad debe ser mayor que cero."
+                );
+                return false;
+            }
+
         }
 
         setError("");
@@ -306,7 +265,9 @@ function CotizacionNuevaPage() {
 
         event.preventDefault();
 
-        if (!validarFormulario()) return;
+        if (!validarFormulario()) {
+            return;
+        }
 
         try {
 
@@ -329,6 +290,7 @@ function CotizacionNuevaPage() {
                     ? Number(precioGlobal)
                     : null,
 
+                // Se conserva el campo para compatibilidad futura.
                 descuento: 0,
 
                 observaciones: observaciones.trim() || null,
@@ -338,27 +300,21 @@ function CotizacionNuevaPage() {
                 notas: notas.trim() || null,
 
                 detalles: detalles.map(detalle => ({
-
                     ...detalle,
-
-                    productoId: detalle.productoId ?? null,
-
+                    tipoDetalle: modalidad === "Global"
+                        ? "Actividad"
+                        : detalle.tipoDetalle,
+                    productoId: modalidad === "Global"
+                        ? null
+                        : detalle.productoId ?? null,
                     impuestoId: null,
-
-                    // El backend exige una cantidad mayor que cero.
+                    codigo: modalidad === "Global" ? null : detalle.codigo ?? null,
                     cantidad: modalidad === "Global"
-                        ? 1
+                        ? Math.max(1, detalle.cantidad || 1)
                         : detalle.cantidad,
-
-                    // El precio de los detalles globales no se utiliza.
-                    precioUnitario: modalidad === "Global"
-                        ? 0
-                        : detalle.precioUnitario,
-
+                    precioUnitario: modalidad === "Global" ? 0 : detalle.precioUnitario,
                     descuentoPorcentaje: 0,
-
                     notas: detalle.notas || null
-
                 }))
             };
 
@@ -392,7 +348,6 @@ function CotizacionNuevaPage() {
         <div className="cotizaciones-page">
 
             {/* Encabezado */}
-
             <div className="cotizaciones-heading">
 
                 <div>
@@ -412,7 +367,6 @@ function CotizacionNuevaPage() {
             </div>
 
             {/* Error */}
-
             {error && (
                 <div className="alert alert-danger" role="alert">
                     {error}
@@ -430,7 +384,6 @@ function CotizacionNuevaPage() {
                 <form onSubmit={manejarGuardar}>
 
                     {/* Información general */}
-
                     <section className="cotizacion-form-card">
 
                         <div className="cotizacion-section-heading">
@@ -515,7 +468,6 @@ function CotizacionNuevaPage() {
                     </section>
 
                     {/* Modalidad */}
-
                     <section className="cotizacion-form-card">
 
                         <div className="cotizacion-section-heading">
@@ -538,7 +490,19 @@ function CotizacionNuevaPage() {
                                     name="modalidad"
                                     value="Global"
                                     checked={modalidad === "Global"}
-                                    onChange={() => setModalidad("Global")}
+                                    onChange={() => {
+                                        setModalidad("Global");
+                                        setDetalles(actuales => actuales.map(detalle => ({
+                                            ...detalle,
+                                            tipoDetalle: "Actividad",
+                                            productoId: null,
+                                            impuestoId: null,
+                                            codigo: null,
+                                            cantidad: Math.max(1, detalle.cantidad || 1),
+                                            precioUnitario: 0,
+                                            descuentoPorcentaje: 0
+                                        })));
+                                    }}
                                 />
 
                                 <span>
@@ -559,7 +523,10 @@ function CotizacionNuevaPage() {
                                     name="modalidad"
                                     value="Desglosada"
                                     checked={modalidad === "Desglosada"}
-                                    onChange={() => setModalidad("Desglosada")}
+                                    onChange={() => {
+                                        setModalidad("Desglosada");
+                                        setPrecioGlobal("");
+                                    }}
                                 />
 
                                 <span>
@@ -595,56 +562,44 @@ function CotizacionNuevaPage() {
 
                     </section>
 
-                    {/* Detalles: disponibles en ambas modalidades */}
-
+                    {/* Detalles */}
                     <section className="cotizacion-form-card">
 
-                        <div className="cotizacion-section-heading cotizacion-detalles-heading">
+                            <div className="cotizacion-section-heading cotizacion-detalles-heading">
 
-                            <div>
-                                <h3>Detalle de la cotización</h3>
-                                <p>
-                                    Agrega las actividades, productos o servicios.
-                                    {modalidad === "Global" &&
-                                        " Los valores económicos de los detalles se enviarán en cero."
-                                    }
-                                </p>
+                                <div>
+                                    <h3>Detalle de la cotización</h3>
+                                    <p>
+                                        {modalidad === "Global"
+                                            ? "Registra las actividades descriptivas incluidas en el precio global."
+                                            : "Agrega las actividades, productos o servicios."}
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="btn-cotizacion-agregar"
+                                    onClick={agregarDetalle}
+                                >
+                                    + Agregar detalle
+                                </button>
+
                             </div>
 
-                            <button
-                                type="button"
-                                className="btn-cotizacion-agregar"
-                                onClick={agregarDetalle}
-                            >
-                                + Agregar detalle
-                            </button>
+                            {detalles.length === 0 ? (
 
-                        </div>
+                                <div className="cotizacion-detalles-vacio">
+                                    <strong>No hay detalles agregados</strong>
+                                    <span>
+                                        Utiliza el botón para agregar el primer concepto.
+                                    </span>
+                                </div>
 
-                        {detalles.length === 0 ? (
+                            ) : (
 
-                            <div className="cotizacion-detalles-vacio">
-                                <strong>No hay detalles agregados</strong>
-                                <span>
-                                    Utiliza el botón para agregar el primer concepto.
-                                </span>
-                            </div>
+                                <div className="cotizacion-detalles-lista">
 
-                        ) : (
-
-                            <div className="cotizacion-detalles-lista">
-
-                                {detalles.map((detalle, indice) => {
-
-                                    const resultados = obtenerResultados(
-                                        busquedas[indice] ?? ""
-                                    );
-
-                                    const mostrarBusqueda =
-                                        detalle.tipoDetalle === "Producto" ||
-                                        detalle.tipoDetalle === "Servicio";
-
-                                    return (
+                                    {detalles.map((detalle, indice) => (
 
                                         <div
                                             className="cotizacion-detalle-item"
@@ -668,92 +623,55 @@ function CotizacionNuevaPage() {
 
                                             <div className="cotizacion-form-grid">
 
-                                                <div className="cotizacion-field">
-                                                    <label>Tipo de detalle *</label>
-
-                                                    <select
-                                                        value={detalle.tipoDetalle}
-                                                        onChange={e =>
-                                                            cambiarTipoDetalle(
-                                                                indice,
-                                                                e.target.value as TipoDetalleCotizacion
-                                                            )
-                                                        }
-                                                    >
-                                                        <option value="Actividad">Actividad</option>
-                                                        <option value="Producto">Producto</option>
-                                                        <option value="Servicio">Servicio</option>
-                                                    </select>
-                                                </div>
-
-                                                {mostrarBusqueda && (
-
-                                                    <div className="cotizacion-field cotizacion-field-full">
-
-                                                        <label>
-                                                            Buscar {detalle.tipoDetalle.toLowerCase()} en el catálogo
-                                                        </label>
-
-                                                        <input
-                                                            type="text"
-                                                            value={busquedas[indice] ?? ""}
+                                                {modalidad === "Global" ? (
+                                                    <div className="cotizacion-field">
+                                                        <label>Tipo de detalle</label>
+                                                        <input type="text" value="Actividad" readOnly />
+                                                    </div>
+                                                ) : (
+                                                    <div className="cotizacion-field">
+                                                        <label>Tipo de detalle *</label>
+                                                        <select
+                                                            value={detalle.tipoDetalle}
                                                             onChange={e =>
-                                                                buscarCatalogo(indice, e.target.value)
+                                                                cambiarTipoDetalle(
+                                                                    indice,
+                                                                    e.target.value as TipoDetalleCotizacion
+                                                                )
                                                             }
-                                                            placeholder="Escribe el nombre o código..."
-                                                            autoComplete="off"
-                                                        />
+                                                        >
+                                                            <option value="Actividad">Actividad</option>
+                                                            <option value="Producto">Producto</option>
+                                                            <option value="Servicio">Servicio</option>
+                                                        </select>
+                                                    </div>
+                                                )}
 
-                                                        {busquedas[indice]?.trim() &&
-                                                            resultados.length > 0 &&
-                                                            !detalle.productoId && (
+                                                {modalidad === "Desglosada" && detalle.tipoDetalle === "Producto" && (
 
-                                                                <div className="list-group mt-2">
+                                                    <div className="cotizacion-field">
+                                                        <label>Producto *</label>
 
-                                                                    {resultados.map(producto => (
+                                                        <select
+                                                            value={detalle.productoId ?? ""}
+                                                            onChange={e =>
+                                                                seleccionarProducto(indice, e.target.value)
+                                                            }
+                                                        >
+                                                            <option value="">
+                                                                Seleccione un producto
+                                                            </option>
 
-                                                                        <button
-                                                                            type="button"
-                                                                            key={producto.id}
-                                                                            className="list-group-item list-group-item-action text-start"
-                                                                            onClick={() =>
-                                                                                seleccionarProducto(indice, producto)
-                                                                            }
-                                                                        >
+                                                            {productos.map(producto => (
+                                                                <option
+                                                                    key={producto.id}
+                                                                    value={producto.id}
+                                                                >
+                                                                    {producto.codigo} - {producto.nombre}
+                                                                </option>
+                                                            ))}
 
-                                                                            <strong>
-                                                                                {producto.codigo} - {producto.nombre}
-                                                                            </strong>
-
-                                                                            <small className="d-block text-muted">
-                                                                                {producto.nombreCategoria} · {producto.unidadMedida} · {producto.descripcion || "Sin descripción"}
-                                                                            </small>
-
-                                                                        </button>
-
-                                                                    ))}
-
-                                                                </div>
-
-                                                            )}
-
-                                                        {busquedas[indice]?.trim() &&
-                                                            resultados.length === 0 &&
-                                                            !detalle.productoId && (
-
-                                                                <small className="text-muted d-block mt-2">
-                                                                    No se encontraron coincidencias en el catálogo.
-                                                                    Puedes registrar la descripción manualmente.
-                                                                </small>
-
-                                                            )}
-
-                                                        {detalle.productoId && (
-                                                            <small className="text-success d-block mt-2">
-                                                                Registro seleccionado del catálogo.
-                                                            </small>
-                                                        )}
-
+                                                        </select>
                                                     </div>
 
                                                 )}
@@ -764,18 +682,11 @@ function CotizacionNuevaPage() {
                                                     <input
                                                         type="text"
                                                         value={detalle.descripcion}
-                                                        onChange={e => {
+                                                        onChange={e =>
                                                             actualizarDetalle(indice, {
-                                                                descripcion: e.target.value,
-                                                                productoId: null,
-                                                                codigo: null
-                                                            });
-
-                                                            setBusquedas(actuales => ({
-                                                                ...actuales,
-                                                                [indice]: ""
-                                                            }));
-                                                        }}
+                                                                descripcion: e.target.value
+                                                            })
+                                                        }
                                                         placeholder="Descripción del concepto"
                                                         maxLength={500}
                                                         required
@@ -806,14 +717,17 @@ function CotizacionNuevaPage() {
                                                         min="0.01"
                                                         step="0.01"
                                                         value={modalidad === "Global" ? 1 : detalle.cantidad}
-                                                        disabled={modalidad === "Global"}
                                                         onChange={e =>
                                                             actualizarDetalle(indice, {
                                                                 cantidad: Number(e.target.value)
                                                             })
                                                         }
+                                                        readOnly={modalidad === "Global"}
                                                         required
                                                     />
+                                                    {modalidad === "Global" && (
+                                                        <small>Se registra como 1 para cumplir la validación del sistema.</small>
+                                                    )}
                                                 </div>
 
                                                 <div className="cotizacion-field">
@@ -827,12 +741,12 @@ function CotizacionNuevaPage() {
                                                             min="0"
                                                             step="0.01"
                                                             value={modalidad === "Global" ? 0 : detalle.precioUnitario}
-                                                            disabled={modalidad === "Global"}
                                                             onChange={e =>
                                                                 actualizarDetalle(indice, {
                                                                     precioUnitario: Number(e.target.value)
                                                                 })
                                                             }
+                                                            readOnly={modalidad === "Global"}
                                                             required
                                                         />
                                                     </div>
@@ -841,17 +755,16 @@ function CotizacionNuevaPage() {
                                             </div>
 
                                         </div>
-                                    );
-                                })}
 
-                            </div>
+                                    ))}
 
-                        )}
+                                </div>
+
+                            )}
 
                     </section>
 
                     {/* Información adicional */}
-
                     <section className="cotizacion-form-card">
 
                         <div className="cotizacion-section-heading">
@@ -904,7 +817,6 @@ function CotizacionNuevaPage() {
                     </section>
 
                     {/* Acciones */}
-
                     <div className="cotizacion-form-actions">
 
                         <button

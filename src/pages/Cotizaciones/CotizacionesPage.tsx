@@ -21,6 +21,7 @@ function CotizacionesPage() {
     const [filtroEstado, setFiltroEstado] = useState("Todos");
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
+    const [descargandoId, setDescargandoId] = useState<number | null>(null);
 
     //#endregion
 
@@ -109,6 +110,57 @@ function CotizacionesPage() {
         navigate(`/cotizaciones/${id}/editar`);
     };
 
+    // --------------------------------------------------------
+    // Descargar PDF de una cotización
+    // --------------------------------------------------------
+
+    const descargarPdf = async (cotizacion: CotizacionRespuestaDto) => {
+
+        if (descargandoId !== null) return;
+
+        try {
+
+            setDescargandoId(cotizacion.id);
+
+            const archivoPdf = await cotizacionesService.descargarPdf(
+                cotizacion.id
+            );
+
+            const url = window.URL.createObjectURL(archivoPdf);
+
+            const enlace = document.createElement("a");
+
+            enlace.href = url;
+            enlace.download = `Cotizacion_${cotizacion.numero}.pdf`;
+
+            document.body.appendChild(enlace);
+            enlace.click();
+
+            document.body.removeChild(enlace);
+
+            window.URL.revokeObjectURL(url);
+
+        } catch (error) {
+
+            console.error("Error al descargar el PDF:", error);
+
+            window.alert(
+                error instanceof Error
+                    ? error.message
+                    : "No fue posible descargar el PDF."
+            );
+
+        } finally {
+
+            setDescargandoId(null);
+
+        }
+    };
+
+    // --------------------------------------------------------
+    // Anular cotización
+    // --------------------------------------------------------
+
     const anularCotizacion = async (id: number) => {
 
         const motivo = window.prompt(
@@ -138,6 +190,8 @@ function CotizacionesPage() {
             window.alert("Cotización anulada correctamente.");
 
         } catch (error) {
+
+            console.error("Error al anular la cotización:", error);
 
             window.alert(
                 error instanceof Error
@@ -207,10 +261,11 @@ function CotizacionesPage() {
                 </div>
 
                 <button
+                    type="button"
                     className="btn-nueva-cotizacion"
                     onClick={nuevaCotizacion}
                 >
-                    <i className="bi bi-plus-lg"></i>
+                    <i className="bi bi-plus-lg me-2"></i>
                     Nueva cotización
                 </button>
 
@@ -274,6 +329,7 @@ function CotizacionesPage() {
                     </div>
 
                     <button
+                        type="button"
                         className="btn-recargar"
                         onClick={() => void cargarCotizaciones()}
                         disabled={cargando}
@@ -315,11 +371,12 @@ function CotizacionesPage() {
                 {/* Mensaje de error */}
 
                 {error && (
-                    <div className="alert alert-danger mx-3">
+                    <div className="alert alert-danger mx-3" role="alert">
                         <i className="bi bi-exclamation-triangle me-2"></i>
                         {error}
 
                         <button
+                            type="button"
                             className="btn btn-sm btn-outline-danger ms-3"
                             onClick={() => void cargarCotizaciones()}
                         >
@@ -414,32 +471,64 @@ function CotizacionesPage() {
                                         </td>
 
                                         <td>
-                                            <div className="acciones-cotizacion">
+                                            <div className="acciones-cotizacion d-flex flex-wrap justify-content-center gap-2">
+
+                                                {/* Ver */}
 
                                                 <button
-                                                    className="accion-ver"
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-primary"
                                                     title="Ver cotización"
                                                     onClick={() => verCotizacion(cotizacion.id)}
                                                 >
-                                                    <i className="bi bi-eye"></i>
+                                                    <i className="bi bi-eye me-1"></i>
+                                                    Ver
                                                 </button>
+
+                                                {/* Descargar PDF */}
+
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-sm btn-outline-danger"
+                                                    title="Descargar PDF"
+                                                    onClick={() => void descargarPdf(cotizacion)}
+                                                    disabled={descargandoId !== null}
+                                                >
+                                                    {descargandoId === cotizacion.id ? (
+                                                        <>
+                                                            <span className="spinner-border spinner-border-sm me-1"></span>
+                                                            PDF...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <i className="bi bi-file-earmark-pdf me-1"></i>
+                                                            PDF
+                                                        </>
+                                                    )}
+                                                </button>
+
+                                                {/* Acciones disponibles para borradores */}
 
                                                 {cotizacion.estado?.toLowerCase() === "borrador" && (
                                                     <>
                                                         <button
-                                                            className="accion-editar"
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-warning"
                                                             title="Editar cotización"
                                                             onClick={() => editarCotizacion(cotizacion.id)}
                                                         >
-                                                            <i className="bi bi-pencil"></i>
+                                                            <i className="bi bi-pencil me-1"></i>
+                                                            Editar
                                                         </button>
 
                                                         <button
-                                                            className="accion-anular"
+                                                            type="button"
+                                                            className="btn btn-sm btn-outline-secondary"
                                                             title="Anular cotización"
                                                             onClick={() => void anularCotizacion(cotizacion.id)}
                                                         >
-                                                            <i className="bi bi-x-circle"></i>
+                                                            <i className="bi bi-ban me-1"></i>
+                                                            Anular
                                                         </button>
                                                     </>
                                                 )}

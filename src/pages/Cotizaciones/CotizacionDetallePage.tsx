@@ -16,6 +16,7 @@ export default function CotizacionDetallePage() {
         useState<CotizacionRespuestaDto | null>(null);
 
     const [cargando, setCargando] = useState(true);
+    const [descargandoPdf, setDescargandoPdf] = useState(false);
     const [error, setError] = useState("");
 
     //#endregion
@@ -131,8 +132,53 @@ export default function CotizacionDetallePage() {
         navigate("/cotizaciones");
     };
 
-    const imprimir = () => {
-        window.print();
+    // --------------------------------------------------------
+    // Descargar PDF generado por QuestPDF en el backend
+    // --------------------------------------------------------
+
+    const descargarPdf = async () => {
+
+        if (!cotizacion || descargandoPdf) return;
+
+        try {
+
+            setDescargandoPdf(true);
+
+            const archivoPdf = await cotizacionesService.descargarPdf(
+                cotizacion.id
+            );
+
+            // Creamos una URL temporal para descargar el archivo.
+            const url = window.URL.createObjectURL(archivoPdf);
+
+            const enlace = document.createElement("a");
+
+            enlace.href = url;
+            enlace.download = `Cotizacion_${cotizacion.id}.pdf`;
+
+            document.body.appendChild(enlace);
+            enlace.click();
+
+            document.body.removeChild(enlace);
+
+            // Liberamos la URL temporal.
+            window.URL.revokeObjectURL(url);
+
+        } catch (error) {
+
+            console.error("Error al descargar el PDF:", error);
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "No fue posible descargar el PDF."
+            );
+
+        } finally {
+
+            setDescargandoPdf(false);
+
+        }
     };
 
     const editarCotizacion = () => {
@@ -220,13 +266,25 @@ export default function CotizacionDetallePage() {
 
                 <div className="d-flex flex-wrap gap-2">
 
+                    {/* Descargar PDF */}
+
                     <button
                         type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={imprimir}
+                        className="btn btn-outline-danger"
+                        onClick={descargarPdf}
+                        disabled={descargandoPdf}
                     >
-                        <i className="bi bi-printer me-2"></i>
-                        Imprimir
+                        {descargandoPdf ? (
+                            <>
+                                <span className="spinner-border spinner-border-sm me-2"></span>
+                                Generando PDF...
+                            </>
+                        ) : (
+                            <>
+                                <i className="bi bi-file-pdf me-2"></i>
+                                Descargar PDF
+                            </>
+                        )}
                     </button>
 
                     {cotizacion.estado.toLowerCase() === "borrador" && (
@@ -483,7 +541,7 @@ export default function CotizacionDetallePage() {
 
                 {/* Detalles de la cotización */}
 
-                {cotizacion.modalidad === "Desglosada" && (
+                {cotizacion.detalles.length > 0 && (
 
                     <div className="col-12">
 
@@ -508,14 +566,18 @@ export default function CotizacionDetallePage() {
 
                                             <tr>
                                                 <th>Tipo</th>
-                                                <th>Código</th>
+                                                {cotizacion.modalidad === "Desglosada" && <th>Código</th>}
                                                 <th>Descripción</th>
                                                 <th>Unidad</th>
                                                 <th className="text-end">Cantidad</th>
-                                                <th className="text-end">Precio unitario</th>
-                                                <th className="text-end">Subtotal</th>
-                                                <th className="text-end">Impuesto</th>
-                                                <th className="text-end">Total</th>
+                                                {cotizacion.modalidad === "Desglosada" && (
+                                                    <>
+                                                        <th className="text-end">Precio unitario</th>
+                                                        <th className="text-end">Subtotal</th>
+                                                        <th className="text-end">Impuesto</th>
+                                                        <th className="text-end">Total</th>
+                                                    </>
+                                                )}
                                             </tr>
 
                                         </thead>
@@ -532,9 +594,9 @@ export default function CotizacionDetallePage() {
                                                         </span>
                                                     </td>
 
-                                                    <td>
-                                                        {detalle.codigo || "-"}
-                                                    </td>
+                                                    {cotizacion.modalidad === "Desglosada" && (
+                                                        <td>{detalle.codigo || "-"}</td>
+                                                    )}
 
                                                     <td>
                                                         <strong>
@@ -556,21 +618,22 @@ export default function CotizacionDetallePage() {
                                                         {detalle.cantidad}
                                                     </td>
 
-                                                    <td className="text-end">
-                                                        {formatearMoneda(detalle.precioUnitario)}
-                                                    </td>
-
-                                                    <td className="text-end">
-                                                        {formatearMoneda(detalle.subtotal)}
-                                                    </td>
-
-                                                    <td className="text-end">
-                                                        {formatearMoneda(detalle.valorImpuesto)}
-                                                    </td>
-
-                                                    <td className="text-end fw-bold">
-                                                        {formatearMoneda(detalle.total)}
-                                                    </td>
+                                                    {cotizacion.modalidad === "Desglosada" && (
+                                                        <>
+                                                            <td className="text-end">
+                                                                {formatearMoneda(detalle.precioUnitario)}
+                                                            </td>
+                                                            <td className="text-end">
+                                                                {formatearMoneda(detalle.subtotal)}
+                                                            </td>
+                                                            <td className="text-end">
+                                                                {formatearMoneda(detalle.valorImpuesto)}
+                                                            </td>
+                                                            <td className="text-end fw-bold">
+                                                                {formatearMoneda(detalle.total)}
+                                                            </td>
+                                                        </>
+                                                    )}
 
                                                 </tr>
 
@@ -579,7 +642,7 @@ export default function CotizacionDetallePage() {
                                             {cotizacion.detalles.length === 0 && (
 
                                                 <tr>
-                                                    <td colSpan={9} className="text-center text-muted py-4">
+                                                    <td colSpan={cotizacion.modalidad === "Desglosada" ? 9 : 4} className="text-center text-muted py-4">
                                                         No existen detalles registrados.
                                                     </td>
                                                 </tr>

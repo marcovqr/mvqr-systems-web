@@ -160,6 +160,32 @@ export const cotizacionesService = {
         );
 
         await procesarRespuesta<void>(respuesta);
+    },
+
+    // ========================================================
+    // Descargar PDF de una cotización
+    // ========================================================
+
+    descargarPdf: async (id: number): Promise<Blob> => {
+
+        const respuesta = await fetch(
+            `${API_URL}/api/Documentos/cotizaciones/${id}/pdf`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${obtenerToken()}`
+                }
+            }
+        );
+
+        if (!respuesta.ok) {
+
+            await procesarRespuesta<void>(respuesta);
+
+            throw new Error("No fue posible generar el PDF.");
+        }
+
+        return await respuesta.blob();
     }
 
 };
