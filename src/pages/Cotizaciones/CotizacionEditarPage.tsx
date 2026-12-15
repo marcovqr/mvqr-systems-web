@@ -8,7 +8,11 @@ import type {
     CotizacionRespuestaDto,
     ModalidadCotizacion
 } from "../../models/Cotizacion";
-import type { ProductoRespuestaDto } from "../../models/Producto";
+import type {
+    ProductoRespuestaDto,
+    ProductoCrearDto,
+    CategoriaProductoRespuestaDto
+} from "../../models/Producto";
 import { clientesService } from "../../services/clientesService";
 import { productosService } from "../../services/productosService";
 import { cotizacionesService } from "../../services/cotizacionesService";
@@ -33,6 +37,8 @@ function CotizacionEditarPage() {
     const [productos, setProductos] = useState<ProductoRespuestaDto[]>([]);
 
     const [clienteId, setClienteId] = useState("");
+    const [busquedaCliente, setBusquedaCliente] = useState("");
+    const [mostrarClientes, setMostrarClientes] = useState(false);
     const [tituloTrabajo, setTituloTrabajo] = useState("");
     const [duracionEstimada, setDuracionEstimada] = useState("");
     const [fechaVencimiento, setFechaVencimiento] = useState("");
@@ -49,9 +55,68 @@ function CotizacionEditarPage() {
     const [detalles, setDetalles] =
         useState<CotizacionDetalleCrearDto[]>([]);
 
+    // Estados independientes para los buscadores del catálogo.
+    const [busquedasCatalogo, setBusquedasCatalogo] =
+        useState<Record<number, string>>({});
+    const [mostrarCatalogo, setMostrarCatalogo] =
+        useState<Record<number, boolean>>({});
+
+    // Estados para crear elementos del catálogo desde la cotización.
+    const [mostrarModalCatalogo, setMostrarModalCatalogo] = useState(false);
+    const [categoriasCatalogo, setCategoriasCatalogo] =
+        useState<CategoriaProductoRespuestaDto[]>([]);
+    const [indiceDetalleCatalogo, setIndiceDetalleCatalogo] =
+        useState<number | null>(null);
+    const [categoriaCatalogoId, setCategoriaCatalogoId] = useState(0);
+    const [nombreCatalogo, setNombreCatalogo] = useState("");
+    const [descripcionCatalogo, setDescripcionCatalogo] = useState("");
+    const [unidadCatalogo, setUnidadCatalogo] = useState("Unidad");
+    const [precioCatalogo, setPrecioCatalogo] = useState("0");
+    const [costoCatalogo, setCostoCatalogo] = useState("0");
+    const [guardandoCatalogo, setGuardandoCatalogo] = useState(false);
+    const [errorCatalogo, setErrorCatalogo] = useState("");
+
     const [cargandoDatos, setCargandoDatos] = useState(true);
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState("");
+
+    //#endregion
+
+    //#region Buscador de clientes
+
+    // Normaliza el texto para buscar sin distinguir mayúsculas ni tildes.
+    const normalizarTexto = (valor: string): string => {
+        return valor
+            .toLocaleLowerCase("es")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim();
+    };
+
+    // Obtiene el nombre que se mostrará para cada cliente.
+    const obtenerNombreCliente = (cliente: ClienteRespuestaDto): string => {
+        return cliente.tipoCliente === "PersonaJuridica"
+            ? (cliente.razonSocial ?? '')
+            : `${cliente.nombres ?? ""} ${cliente.apellidos ?? ""}`.trim();
+    };
+
+    // Filtra clientes por nombre, apellido, razón social o identificación.
+    const clientesFiltrados = clientes.filter(cliente => {
+        const textoCliente = normalizarTexto(
+            `${obtenerNombreCliente(cliente)} ${cliente.identificacion ?? ""}`
+        );
+
+        return textoCliente.includes(normalizarTexto(busquedaCliente));
+    });
+
+    // Selecciona el cliente y conserva su identificador real.
+    const seleccionarCliente = (cliente: ClienteRespuestaDto) => {
+        setClienteId(String(cliente.id));
+        setBusquedaCliente(
+            `${obtenerNombreCliente(cliente)} - ${cliente.identificacion}`
+        );
+        setMostrarClientes(false);
+    };
 
     //#endregion
 
@@ -105,6 +170,20 @@ function CotizacionEditarPage() {
 
                 // Cargar información general.
                 setClienteId(String(respuestaCotizacion.clienteId));
+
+                const clienteSeleccionado = respuestaClientes.find(
+                    cliente => cliente.id === respuestaCotizacion.clienteId
+                );
+
+                if (clienteSeleccionado) {
+                    const nombreCliente = clienteSeleccionado.tipoCliente === "PersonaJuridica"
+                        ? clienteSeleccionado.razonSocial
+                        : `${clienteSeleccionado.nombres ?? ""} ${clienteSeleccionado.apellidos ?? ""}`.trim();
+
+                    setBusquedaCliente(
+                        `${nombreCliente} - ${clienteSeleccionado.identificacion}`
+                    );
+                }
                 setTituloTrabajo(respuestaCotizacion.tituloTrabajo ?? "");
                 setDuracionEstimada(respuestaCotizacion.duracionEstimada ?? "");
                 setFechaVencimiento(
@@ -140,6 +219,15 @@ function CotizacionEditarPage() {
                         notas: detalle.notas
                     }))
                 );
+
+                // Inicializa el texto visible de los buscadores con el código y nombre.
+                const busquedasIniciales: Record<number, string> = {};
+                respuestaCotizacion.detalles.forEach((detalle, indice) => {
+                    busquedasIniciales[indice] = detalle.productoId
+                        ? `${detalle.codigo ?? ""} - ${detalle.descripcion}`.trim()
+                        : detalle.descripcion ?? "";
+                });
+                setBusquedasCatalogo(busquedasIniciales);
 
             } catch (error) {
 
@@ -181,6 +269,9 @@ function CotizacionEditarPage() {
             notas: null
         };
 
+        const nuevoIndice = detalles.length;
+        setBusquedasCatalogo(actuales => ({ ...actuales, [nuevoIndice]: "" }));
+        setMostrarCatalogo(actuales => ({ ...actuales, [nuevoIndice]: false }));
         setDetalles(actuales => [...actuales, nuevoDetalle]);
     };
 
@@ -200,41 +291,178 @@ function CotizacionEditarPage() {
 
     const eliminarDetalle = (indice: number) => {
 
-        setDetalles(actuales =>
-            actuales.filter((_, posicion) => posicion !== indice)
-        );
+        setDetalles(actuales => actuales.filter((_, posicion) => posicion !== indice));
+
+        setBusquedasCatalogo(actuales => {
+            const nuevas: Record<number, string> = {};
+            Object.entries(actuales).forEach(([clave, valor]) => {
+                const posicion = Number(clave);
+                if (posicion < indice) nuevas[posicion] = valor;
+                if (posicion > indice) nuevas[posicion - 1] = valor;
+            });
+            return nuevas;
+        });
+
+        setMostrarCatalogo(actuales => {
+            const nuevos: Record<number, boolean> = {};
+            Object.entries(actuales).forEach(([clave, valor]) => {
+                const posicion = Number(clave);
+                if (posicion < indice) nuevos[posicion] = valor;
+                if (posicion > indice) nuevos[posicion - 1] = valor;
+            });
+            return nuevos;
+        });
     };
 
-    const seleccionarProducto = (
+    const obtenerCategoriaDetalle = (
+        tipo: "Actividad" | "Producto" | "Servicio"
+    ): "Materiales" | "Servicios" | "Actividades" => {
+        if (tipo === "Producto") return "Materiales";
+        if (tipo === "Servicio") return "Servicios";
+        return "Actividades";
+    };
+
+    const obtenerProductosPorCategoria = (
+        categoria: "Materiales" | "Servicios" | "Actividades"
+    ): ProductoRespuestaDto[] => productos.filter(producto =>
+        normalizarTexto(producto.nombreCategoria ?? "") === normalizarTexto(categoria)
+    );
+
+    const obtenerProductosFiltrados = (
+        categoria: "Materiales" | "Servicios" | "Actividades",
+        busqueda: string
+    ): ProductoRespuestaDto[] => {
+        const texto = normalizarTexto(busqueda);
+        return obtenerProductosPorCategoria(categoria)
+            .filter(producto => normalizarTexto(
+                `${producto.codigo} ${producto.nombre} ${producto.descripcion ?? ""}`
+            ).includes(texto))
+            .slice(0, 10);
+    };
+
+    const actualizarBusquedaCatalogo = (indice: number, valor: string) => {
+        setBusquedasCatalogo(actuales => ({ ...actuales, [indice]: valor }));
+        setMostrarCatalogo(actuales => ({ ...actuales, [indice]: true }));
+        actualizarDetalle(indice, {
+            productoId: null,
+            codigo: null,
+            descripcion: valor,
+            unidadMedida: "Unidad",
+            cantidad: 1,
+            precioUnitario: 0
+        });
+    };
+
+    const seleccionarProductoCatalogo = (
         indice: number,
-        productoIdSeleccionado: string
+        producto: ProductoRespuestaDto
     ) => {
-
-        const producto = productos.find(
-            item => item.id === Number(productoIdSeleccionado)
-        );
-
-        if (!producto) {
-            actualizarDetalle(indice, {
-                productoId: null,
-                codigo: null,
-                descripcion: "",
-                unidadMedida: "Unidad",
-                precioUnitario: 0
-            });
-
-            return;
-        }
-
         actualizarDetalle(indice, {
             productoId: producto.id,
             codigo: producto.codigo,
             descripcion: producto.nombre,
             unidadMedida: producto.unidadMedida,
+            cantidad: 1,
             precioUnitario: producto.precioVenta,
             impuestoId: null,
             descuentoPorcentaje: 0
         });
+        setBusquedasCatalogo(actuales => ({
+            ...actuales,
+            [indice]: `${producto.codigo} - ${producto.nombre}`
+        }));
+        setMostrarCatalogo(actuales => ({ ...actuales, [indice]: false }));
+    };
+
+    const abrirModalCatalogo = async (indice: number) => {
+        try {
+            setErrorCatalogo("");
+            const detalle = detalles[indice];
+            if (!detalle) return;
+
+            const categorias = await productosService.listarCategorias();
+            setCategoriasCatalogo(categorias.filter(categoria => categoria.estado));
+
+            const nombreCategoria = obtenerCategoriaDetalle(detalle.tipoDetalle);
+            const categoria = categorias.find(categoria =>
+                categoria.estado &&
+                normalizarTexto(categoria.nombre) === normalizarTexto(nombreCategoria)
+            );
+
+            if (!categoria) {
+                setError(`No se encontró la categoría ${nombreCategoria}.`);
+                return;
+            }
+
+            setIndiceDetalleCatalogo(indice);
+            setCategoriaCatalogoId(categoria.id);
+            setNombreCatalogo(detalle.descripcion.trim());
+            setDescripcionCatalogo("");
+            setUnidadCatalogo(detalle.unidadMedida || "Unidad");
+            setPrecioCatalogo(String(detalle.precioUnitario ?? 0));
+            setCostoCatalogo("0");
+            setMostrarModalCatalogo(true);
+        } catch (error) {
+            setError(error instanceof Error
+                ? error.message
+                : "No fue posible cargar las categorías del catálogo.");
+        }
+    };
+
+    const guardarElementoCatalogo = async () => {
+        if (indiceDetalleCatalogo === null) return;
+        if (!nombreCatalogo.trim()) {
+            setErrorCatalogo("Ingrese el nombre del elemento.");
+            return;
+        }
+        if (!unidadCatalogo.trim()) {
+            setErrorCatalogo("Ingrese la unidad de medida.");
+            return;
+        }
+
+        const precio = Number(precioCatalogo);
+        const costo = Number(costoCatalogo);
+        if (!Number.isFinite(precio) || precio < 0) {
+            setErrorCatalogo("Ingrese un precio de venta válido.");
+            return;
+        }
+        if (!Number.isFinite(costo) || costo < 0) {
+            setErrorCatalogo("Ingrese un costo referencial válido.");
+            return;
+        }
+
+        try {
+            setGuardandoCatalogo(true);
+            setErrorCatalogo("");
+
+            const datos: ProductoCrearDto = {
+                categoriaProductoId: categoriaCatalogoId,
+                nombre: nombreCatalogo.trim(),
+                descripcion: descripcionCatalogo.trim(),
+                unidadMedida: unidadCatalogo.trim(),
+                precioVenta: precio,
+                costoReferencial: costo,
+                imagenUrl: ""
+            };
+
+            const nuevoProducto = await productosService.crear(datos);
+            setProductos(actuales => [...actuales, nuevoProducto]);
+            seleccionarProductoCatalogo(indiceDetalleCatalogo, nuevoProducto);
+
+            setMostrarModalCatalogo(false);
+            setIndiceDetalleCatalogo(null);
+            setNombreCatalogo("");
+            setDescripcionCatalogo("");
+            setUnidadCatalogo("Unidad");
+            setPrecioCatalogo("0");
+            setCostoCatalogo("0");
+        } catch (error) {
+            setErrorCatalogo(error instanceof Error
+                ? error.message
+                : "No fue posible guardar el elemento en el catálogo.");
+        } finally {
+            setGuardandoCatalogo(false);
+        }
     };
 
     //#endregion
@@ -271,11 +499,12 @@ function CotizacionEditarPage() {
         const detalleInvalido = detalles.some(detalle => {
             if (!detalle.descripcion.trim()) return true;
 
-            if (modalidad === "Global" || detalle.tipoDetalle === "Actividad") {
+            if (modalidad === "Global") {
                 return false;
             }
 
-            return detalle.cantidad <= 0 || detalle.precioUnitario < 0;
+            return !(detalle.unidadMedida ?? "").trim() ||
+                detalle.cantidad <= 0 || detalle.precioUnitario < 0;
         });
 
         if (detalleInvalido) {
@@ -352,12 +581,8 @@ function CotizacionEditarPage() {
                         ? null
                         : detalle.productoId ?? null,
                     impuestoId: null,
-                    cantidad: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
-                        ? 1
-                        : detalle.cantidad,
-                    precioUnitario: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
-                        ? 0
-                        : detalle.precioUnitario,
+                    cantidad: modalidad === "Global" ? 1 : detalle.cantidad,
+                    precioUnitario: modalidad === "Global" ? 0 : detalle.precioUnitario,
                     descuentoPorcentaje: 0,
                     notas: detalle.notas || null
                 }))
@@ -427,6 +652,25 @@ function CotizacionEditarPage() {
 
         <div className="cotizaciones-page">
 
+            <style>{`
+                .cotizacion-catalogo-buscador { position: relative; }
+                .cotizacion-catalogo-resultados {
+                    position: absolute; top: 100%; left: 0; right: 0; z-index: 1000;
+                    max-height: 280px; overflow-y: auto; background: #fff;
+                    border: 1px solid #dee2e6; border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,.12); margin-top: 4px;
+                }
+                .cotizacion-catalogo-resultado {
+                    display: flex; flex-direction: column; width: 100%; padding: 10px 14px;
+                    border: 0; border-bottom: 1px solid #eee; background: #fff;
+                    text-align: left; cursor: pointer;
+                }
+                .cotizacion-catalogo-resultado:hover { background: #f3f6fa; }
+                .cotizacion-catalogo-resultado strong { color: #263445; font-size: 14px; }
+                .cotizacion-catalogo-resultado small { color: #6c757d; font-size: 12px; }
+                .cotizacion-catalogo-sin-resultados { padding: 12px; color: #6c757d; font-size: 13px; }
+            `}</style>
+
             {/* Encabezado */}
 
             <div className="cotizaciones-heading">
@@ -474,33 +718,58 @@ function CotizacionEditarPage() {
 
                     <div className="cotizacion-form-grid">
 
-                        <div className="cotizacion-field">
+                        <div className="cotizacion-field cotizacion-cliente-buscador">
                             <label>Cliente *</label>
 
-                            <select
-                                value={clienteId}
-                                onChange={e => setClienteId(e.target.value)}
+                            <input
+                                type="text"
+                                value={busquedaCliente}
+                                onChange={e => {
+                                    setBusquedaCliente(e.target.value);
+                                    setClienteId("");
+                                    setMostrarClientes(true);
+                                }}
+                                onFocus={() => setMostrarClientes(true)}
+                                placeholder="Escriba el nombre, apellido o identificación..."
+                                autoComplete="off"
                                 required
-                            >
-                                <option value="">Seleccione un cliente</option>
+                            />
 
-                                {clientes.map(cliente => {
+                            {mostrarClientes && busquedaCliente.trim().length > 0 && (
+                                <div className="cotizacion-clientes-resultados">
 
-                                    const nombre = cliente.tipoCliente === "PersonaJuridica"
-                                        ? cliente.razonSocial
-                                        : `${cliente.nombres ?? ""} ${cliente.apellidos ?? ""}`.trim();
+                                    {clientesFiltrados.length > 0 ? (
 
-                                    return (
-                                        <option
-                                            key={cliente.id}
-                                            value={cliente.id}
-                                        >
-                                            {nombre} - {cliente.identificacion}
-                                        </option>
-                                    );
-                                })}
+                                        clientesFiltrados.slice(0, 10).map(cliente => (
 
-                            </select>
+                                            <button
+                                                key={cliente.id}
+                                                type="button"
+                                                className="cotizacion-cliente-resultado"
+                                                onMouseDown={e => e.preventDefault()}
+                                                onClick={() => seleccionarCliente(cliente)}
+                                            >
+                                                <strong>
+                                                    {obtenerNombreCliente(cliente)}
+                                                </strong>
+
+                                                <small>
+                                                    {cliente.identificacion}
+                                                </small>
+                                            </button>
+
+                                        ))
+
+                                    ) : (
+
+                                        <div className="cotizacion-clientes-sin-resultados">
+                                            No se encontraron clientes.
+                                        </div>
+
+                                    )}
+
+                                </div>
+                            )}
                         </div>
 
                         <div className="cotizacion-field">
@@ -668,8 +937,6 @@ function CotizacionEditarPage() {
                                         type="button"
                                         className="btn-cotizacion-agregar"
                                         onClick={() => agregarDetalle("Producto")}
-                                        disabled={productos.length === 0}
-                                        title={productos.length === 0 ? "No existen productos activos" : "Agregar producto"}
                                     >
                                         <i className="bi bi-box-seam me-1"></i>
                                         Agregar producto
@@ -734,45 +1001,68 @@ function CotizacionEditarPage() {
                                             />
                                         </div>
 
-                                        {modalidad === "Desglosada" &&
-                                            detalle.tipoDetalle === "Producto" && (
+                                        {modalidad === "Desglosada" && (
+                                            <div className="cotizacion-field cotizacion-field-full cotizacion-catalogo-buscador">
+                                                <label>
+                                                    {detalle.tipoDetalle === "Producto"
+                                                        ? "Buscar material en el catálogo"
+                                                        : detalle.tipoDetalle === "Servicio"
+                                                            ? "Buscar servicio en el catálogo"
+                                                            : "Buscar actividad en el catálogo (opcional)"}
+                                                </label>
 
-                                                <div className="cotizacion-field">
-                                                    <label>Producto *</label>
+                                                <input
+                                                    type="text"
+                                                    value={busquedasCatalogo[indice] ?? ""}
+                                                    onChange={e => actualizarBusquedaCatalogo(indice, e.target.value)}
+                                                    onFocus={() => setMostrarCatalogo(actuales => ({ ...actuales, [indice]: true }))}
+                                                    onBlur={() => window.setTimeout(() => setMostrarCatalogo(actuales => ({ ...actuales, [indice]: false })), 150)}
+                                                    placeholder="Escriba el código o nombre para buscar..."
+                                                    autoComplete="off"
+                                                />
 
-                                                    <select
-                                                        value={detalle.productoId ?? ""}
-                                                        onChange={e =>
-                                                            seleccionarProducto(indice, e.target.value)
-                                                        }
-                                                        required
+                                                <div className="mt-2">
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-primary btn-sm"
+                                                        onMouseDown={e => e.preventDefault()}
+                                                        onClick={() => abrirModalCatalogo(indice)}
                                                     >
-                                                        <option value="">
-                                                            Seleccione un producto
-                                                        </option>
-
-                                                        {detalle.productoId !== null &&
-                                                            !productos.some(p => p.id === detalle.productoId) && (
-                                                                <option value={detalle.productoId}>
-                                                                    {detalle.codigo ?? "Producto registrado"}
-                                                                    {" - "}
-                                                                    {detalle.descripcion}
-                                                                </option>
-                                                            )}
-
-                                                        {productos.map(producto => (
-                                                            <option
-                                                                key={producto.id}
-                                                                value={producto.id}
-                                                            >
-                                                                {producto.codigo} - {producto.nombre}
-                                                            </option>
-                                                        ))}
-
-                                                    </select>
+                                                        <i className="bi bi-plus-circle me-1"></i>
+                                                        Crear en catálogo
+                                                    </button>
                                                 </div>
 
-                                            )}
+                                                {mostrarCatalogo[indice] && (busquedasCatalogo[indice] ?? "").trim().length > 0 && (
+                                                    <div className="cotizacion-catalogo-resultados">
+                                                        {obtenerProductosFiltrados(
+                                                            obtenerCategoriaDetalle(detalle.tipoDetalle),
+                                                            busquedasCatalogo[indice] ?? ""
+                                                        ).length > 0 ? (
+                                                            obtenerProductosFiltrados(
+                                                                obtenerCategoriaDetalle(detalle.tipoDetalle),
+                                                                busquedasCatalogo[indice] ?? ""
+                                                            ).map(producto => (
+                                                                <button
+                                                                    key={producto.id}
+                                                                    type="button"
+                                                                    className="cotizacion-catalogo-resultado"
+                                                                    onMouseDown={e => e.preventDefault()}
+                                                                    onClick={() => seleccionarProductoCatalogo(indice, producto)}
+                                                                >
+                                                                    <strong>{producto.codigo} - {producto.nombre}</strong>
+                                                                    <small>{producto.unidadMedida} · ${producto.precioVenta.toFixed(2)}</small>
+                                                                </button>
+                                                            ))
+                                                        ) : (
+                                                            <div className="cotizacion-catalogo-sin-resultados">
+                                                                No se encontraron registros en {obtenerCategoriaDetalle(detalle.tipoDetalle)}.
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
 
                                         <div className="cotizacion-field cotizacion-field-full">
                                             <label>Descripción *</label>
@@ -790,7 +1080,7 @@ function CotizacionEditarPage() {
                                             />
                                         </div>
 
-                                        {modalidad === "Desglosada" && detalle.tipoDetalle !== "Actividad" && (
+                                        {modalidad === "Desglosada" && (
                                             <>
                                                 <div className="cotizacion-field">
                                                     <label>Unidad de medida</label>
@@ -927,6 +1217,107 @@ function CotizacionEditarPage() {
                 </div>
 
             </form>
+
+            {/* Modal para crear elementos del catálogo */}
+            {mostrarModalCatalogo && (
+                <div className="modal d-block" tabIndex={-1} style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+                    <div className="modal-dialog modal-dialog-centered">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title">Crear elemento en catálogo</h5>
+                                <button
+                                    type="button"
+                                    className="btn-close"
+                                    disabled={guardandoCatalogo}
+                                    onClick={() => setMostrarModalCatalogo(false)}
+                                />
+                            </div>
+                            <div className="modal-body">
+                                {errorCatalogo && <div className="alert alert-danger">{errorCatalogo}</div>}
+                                <div className="mb-3">
+                                    <label className="form-label">Categoría</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={categoriasCatalogo.find(categoria => categoria.id === categoriaCatalogoId)?.nombre ?? ""}
+                                        readOnly
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">Nombre *</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={nombreCatalogo}
+                                        onChange={e => setNombreCatalogo(e.target.value)}
+                                        maxLength={200}
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">Descripción</label>
+                                    <textarea
+                                        className="form-control"
+                                        value={descripcionCatalogo}
+                                        onChange={e => setDescripcionCatalogo(e.target.value)}
+                                        maxLength={1000}
+                                        rows={2}
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">Unidad de medida *</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        value={unidadCatalogo}
+                                        onChange={e => setUnidadCatalogo(e.target.value)}
+                                        maxLength={30}
+                                    />
+                                </div>
+                                <div className="row">
+                                    <div className="col-md-6 mb-3">
+                                        <label className="form-label">Precio de venta</label>
+                                        <input
+                                            type="number"
+                                            className="form-control"
+                                            min="0"
+                                            step="0.01"
+                                            value={precioCatalogo}
+                                            onChange={e => setPrecioCatalogo(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="col-md-6 mb-3">
+                                        <label className="form-label">Costo referencial</label>
+                                        <input
+                                            type="number"
+                                            className="form-control"
+                                            min="0"
+                                            step="0.01"
+                                            value={costoCatalogo}
+                                            onChange={e => setCostoCatalogo(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                                <small className="text-muted">El código será generado automáticamente.</small>
+                            </div>
+                            <div className="modal-footer">
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    disabled={guardandoCatalogo}
+                                    onClick={() => setMostrarModalCatalogo(false)}
+                                >Cancelar</button>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    disabled={guardandoCatalogo}
+                                    onClick={guardarElementoCatalogo}
+                                >{guardandoCatalogo ? "Guardando..." : "Guardar en catálogo"}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
         </div>
     );
