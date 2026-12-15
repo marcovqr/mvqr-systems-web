@@ -568,8 +568,12 @@ export default function CotizacionDetallePage() {
                                                 <th>Tipo</th>
                                                 {cotizacion.modalidad === "Desglosada" && <th>Código</th>}
                                                 <th>Descripción</th>
-                                                <th>Unidad</th>
-                                                <th className="text-end">Cantidad</th>
+                                                {cotizacion.modalidad === "Desglosada" && (
+                                                    <>
+                                                        <th>Unidad</th>
+                                                        <th className="text-end">Cantidad</th>
+                                                    </>
+                                                )}
                                                 {cotizacion.modalidad === "Desglosada" && (
                                                     <>
                                                         <th className="text-end">Precio unitario</th>
@@ -610,13 +614,16 @@ export default function CotizacionDetallePage() {
                                                         )}
                                                     </td>
 
-                                                    <td>
-                                                        {detalle.unidadMedida || "-"}
-                                                    </td>
-
-                                                    <td className="text-end">
-                                                        {detalle.cantidad}
-                                                    </td>
+                                                    {cotizacion.modalidad === "Desglosada" && (
+                                                        <>
+                                                            <td>
+                                                                {detalle.unidadMedida || "-"}
+                                                            </td>
+                                                            <td className="text-end">
+                                                                {detalle.cantidad}
+                                                            </td>
+                                                        </>
+                                                    )}
 
                                                     {cotizacion.modalidad === "Desglosada" && (
                                                         <>
@@ -642,7 +649,7 @@ export default function CotizacionDetallePage() {
                                             {cotizacion.detalles.length === 0 && (
 
                                                 <tr>
-                                                    <td colSpan={cotizacion.modalidad === "Desglosada" ? 9 : 4} className="text-center text-muted py-4">
+                                                    <td colSpan={cotizacion.modalidad === "Desglosada" ? 9 : 2} className="text-center text-muted py-4">
                                                         No existen detalles registrados.
                                                     </td>
                                                 </tr>

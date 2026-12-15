@@ -3,6 +3,8 @@ import { NavLink } from 'react-router'
 
 function Sidebar() {
 
+ 
+
     // Opciones principales del menú.
     const opcionesMenu = [
         {
@@ -42,15 +44,17 @@ function Sidebar() {
         }
     ]
 
+   
+
     return (
         <aside className="sidebar">
 
-            {/* Identidad de la aplicación */}
+            {/* Identidad corporativa */}
             <div className="sidebar-brand">
 
                 <img
-                    src="/images/vq-construction-logo.png"
-                    alt="Logo de la empresa"
+                    src="/images/Logotipo.png"
+                    alt="V & D Construction"
                 />
 
                 <span>MVQR Systems</span>

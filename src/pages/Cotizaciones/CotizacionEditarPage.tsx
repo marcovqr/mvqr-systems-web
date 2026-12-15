@@ -6,8 +6,7 @@ import type {
     CotizacionActualizarDto,
     CotizacionDetalleCrearDto,
     CotizacionRespuestaDto,
-    ModalidadCotizacion,
-    TipoDetalleCotizacion
+    ModalidadCotizacion
 } from "../../models/Cotizacion";
 import type { ProductoRespuestaDto } from "../../models/Producto";
 import { clientesService } from "../../services/clientesService";
@@ -167,10 +166,10 @@ function CotizacionEditarPage() {
 
     //#region Manejo de detalles
 
-    const agregarDetalle = () => {
+    const agregarDetalle = (tipo: "Actividad" | "Producto" | "Servicio") => {
 
         const nuevoDetalle: CotizacionDetalleCrearDto = {
-            tipoDetalle: "Actividad",
+            tipoDetalle: tipo,
             productoId: null,
             impuestoId: null,
             codigo: null,
@@ -204,21 +203,6 @@ function CotizacionEditarPage() {
         setDetalles(actuales =>
             actuales.filter((_, posicion) => posicion !== indice)
         );
-    };
-
-    const cambiarTipoDetalle = (
-        indice: number,
-        tipo: TipoDetalleCotizacion
-    ) => {
-
-        actualizarDetalle(indice, {
-            tipoDetalle: tipo,
-            productoId: null,
-            codigo: null,
-            descripcion: "",
-            unidadMedida: "Unidad",
-            precioUnitario: 0
-        });
     };
 
     const seleccionarProducto = (
@@ -284,23 +268,26 @@ function CotizacionEditarPage() {
             return false;
         }
 
-        const detalleInvalido = detalles.some(detalle =>
-            !detalle.descripcion.trim() ||
-            detalle.cantidad <= 0 ||
-            detalle.precioUnitario < 0
-        );
+        const detalleInvalido = detalles.some(detalle => {
+            if (!detalle.descripcion.trim()) return true;
+
+            if (modalidad === "Global" || detalle.tipoDetalle === "Actividad") {
+                return false;
+            }
+
+            return detalle.cantidad <= 0 || detalle.precioUnitario < 0;
+        });
 
         if (detalleInvalido) {
             setError(
-                "Revise los detalles. La descripción es obligatoria y la cantidad debe ser mayor que cero."
+                "Revise los detalles. La descripción es obligatoria; productos y servicios requieren cantidad mayor que cero y precio no negativo."
             );
             return false;
         }
 
         if (modalidad === "Desglosada") {
             const productoInvalido = detalles.some(detalle =>
-                detalle.tipoDetalle === "Producto" &&
-                !detalle.productoId
+                detalle.tipoDetalle === "Producto" && !detalle.productoId
             );
 
             if (productoInvalido) {
@@ -365,9 +352,10 @@ function CotizacionEditarPage() {
                         ? null
                         : detalle.productoId ?? null,
                     impuestoId: null,
-                    cantidad: detalle.cantidad > 0 ? detalle.cantidad : 1,
-                    precioUnitario: modalidad === "Global" ||
-                        detalle.tipoDetalle === "Actividad"
+                    cantidad: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
+                        ? 1
+                        : detalle.cantidad,
+                    precioUnitario: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
                         ? 0
                         : detalle.precioUnitario,
                     descuentoPorcentaje: 0,
@@ -664,14 +652,39 @@ function CotizacionEditarPage() {
                             </p>
                         </div>
 
-                        <button
-                            type="button"
-                            className="btn-cotizacion-agregar"
-                            onClick={agregarDetalle}
-                        >
-                            <i className="bi bi-plus-lg me-1"></i>
-                            Agregar detalle
-                        </button>
+                        <div className="d-flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                className="btn-cotizacion-agregar"
+                                onClick={() => agregarDetalle("Actividad")}
+                            >
+                                <i className="bi bi-plus-lg me-1"></i>
+                                Agregar actividad
+                            </button>
+
+                            {modalidad === "Desglosada" && (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="btn-cotizacion-agregar"
+                                        onClick={() => agregarDetalle("Producto")}
+                                        disabled={productos.length === 0}
+                                        title={productos.length === 0 ? "No existen productos activos" : "Agregar producto"}
+                                    >
+                                        <i className="bi bi-box-seam me-1"></i>
+                                        Agregar producto
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="btn-cotizacion-agregar"
+                                        onClick={() => agregarDetalle("Servicio")}
+                                    >
+                                        <i className="bi bi-tools me-1"></i>
+                                        Agregar servicio
+                                    </button>
+                                </>
+                            )}
+                        </div>
 
                     </div>
 
@@ -712,30 +725,14 @@ function CotizacionEditarPage() {
 
                                     <div className="cotizacion-form-grid">
 
-                                        {modalidad === "Global" ? (
-                                            <div className="cotizacion-field">
-                                                <label>Tipo de detalle</label>
-                                                <input type="text" value="Actividad" readOnly />
-                                            </div>
-                                        ) : (
-                                            <div className="cotizacion-field">
-                                                <label>Tipo de detalle *</label>
-
-                                                <select
-                                                    value={detalle.tipoDetalle}
-                                                    onChange={e =>
-                                                        cambiarTipoDetalle(
-                                                            indice,
-                                                            e.target.value as TipoDetalleCotizacion
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="Actividad">Actividad</option>
-                                                    <option value="Producto">Producto</option>
-                                                    <option value="Servicio">Servicio</option>
-                                                </select>
-                                            </div>
-                                        )}
+                                        <div className="cotizacion-field">
+                                            <label>Tipo</label>
+                                            <input
+                                                type="text"
+                                                value={modalidad === "Global" ? "Actividad" : detalle.tipoDetalle}
+                                                readOnly
+                                            />
+                                        </div>
 
                                         {modalidad === "Desglosada" &&
                                             detalle.tipoDetalle === "Producto" && (
@@ -793,56 +790,40 @@ function CotizacionEditarPage() {
                                             />
                                         </div>
 
-                                        <div className="cotizacion-field">
-                                            <label>Unidad de medida</label>
-
-                                            <input
-                                                type="text"
-                                                value={detalle.unidadMedida ?? ""}
-                                                onChange={e =>
-                                                    actualizarDetalle(indice, {
-                                                        unidadMedida: e.target.value
-                                                    })
-                                                }
-                                                maxLength={50}
-                                            />
-                                        </div>
-
-                                        {modalidad === "Desglosada" && (
+                                        {modalidad === "Desglosada" && detalle.tipoDetalle !== "Actividad" && (
                                             <>
                                                 <div className="cotizacion-field">
-                                                    <label>Cantidad *</label>
+                                                    <label>Unidad de medida</label>
+                                                    <input
+                                                        type="text"
+                                                        value={detalle.unidadMedida ?? ""}
+                                                        onChange={e => actualizarDetalle(indice, { unidadMedida: e.target.value })}
+                                                        maxLength={50}
+                                                    />
+                                                </div>
 
+                                                <div className="cotizacion-field">
+                                                    <label>Cantidad *</label>
                                                     <input
                                                         type="number"
                                                         min="0.01"
                                                         step="0.01"
                                                         value={detalle.cantidad}
-                                                        onChange={e =>
-                                                            actualizarDetalle(indice, {
-                                                                cantidad: Number(e.target.value)
-                                                            })
-                                                        }
+                                                        onChange={e => actualizarDetalle(indice, { cantidad: Number(e.target.value) })}
                                                         required
                                                     />
                                                 </div>
 
                                                 <div className="cotizacion-field">
                                                     <label>Precio unitario *</label>
-
                                                     <div className="cotizacion-input-money">
                                                         <span>$</span>
-
                                                         <input
                                                             type="number"
                                                             min="0"
                                                             step="0.01"
                                                             value={detalle.precioUnitario}
-                                                            onChange={e =>
-                                                                actualizarDetalle(indice, {
-                                                                    precioUnitario: Number(e.target.value)
-                                                                })
-                                                            }
+                                                            onChange={e => actualizarDetalle(indice, { precioUnitario: Number(e.target.value) })}
                                                             required
                                                         />
                                                     </div>

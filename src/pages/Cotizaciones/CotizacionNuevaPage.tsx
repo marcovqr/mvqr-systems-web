@@ -6,7 +6,6 @@ import type {
     CotizacionCrearDto,
     CotizacionDetalleCrearDto,
     ModalidadCotizacion,
-    TipoDetalleCotizacion
 } from "../../models/Cotizacion";
 import type { ProductoRespuestaDto } from "../../models/Producto";
 import { clientesService } from "../../services/clientesService";
@@ -108,10 +107,11 @@ function CotizacionNuevaPage() {
 
     //#region Manejo de detalles
 
-    const agregarDetalle = () => {
+    // Agrega un detalle con su tipo definido por el botón utilizado.
+    const agregarDetalle = (tipo: "Actividad" | "Producto" | "Servicio") => {
 
         const nuevoDetalle: CotizacionDetalleCrearDto = {
-            tipoDetalle: "Actividad",
+            tipoDetalle: tipo,
             productoId: null,
             impuestoId: null,
             codigo: null,
@@ -145,21 +145,6 @@ function CotizacionNuevaPage() {
         setDetalles(actuales =>
             actuales.filter((_, posicion) => posicion !== indice)
         );
-    };
-
-    const cambiarTipoDetalle = (
-        indice: number,
-        tipo: TipoDetalleCotizacion
-    ) => {
-
-        actualizarDetalle(indice, {
-            tipoDetalle: tipo,
-            productoId: null,
-            codigo: null,
-            descripcion: "",
-            unidadMedida: "Unidad",
-            precioUnitario: 0
-        });
     };
 
     const seleccionarProducto = (
@@ -240,13 +225,14 @@ function CotizacionNuevaPage() {
 
             const detalleInvalido = detalles.some(detalle =>
                 !detalle.descripcion.trim() ||
-                detalle.cantidad <= 0 ||
-                detalle.precioUnitario < 0
+                (detalle.tipoDetalle !== "Actividad" &&
+                    (detalle.cantidad <= 0 || detalle.precioUnitario < 0)) ||
+                (detalle.tipoDetalle === "Producto" && !detalle.productoId)
             );
 
             if (detalleInvalido) {
                 setError(
-                    "Revise los detalles. La descripción es obligatoria y la cantidad debe ser mayor que cero."
+                    "Revise los detalles: cada concepto debe tener descripción; los productos deben seleccionarse del catálogo y los conceptos económicos requieren cantidad válida."
                 );
                 return false;
             }
@@ -309,10 +295,12 @@ function CotizacionNuevaPage() {
                         : detalle.productoId ?? null,
                     impuestoId: null,
                     codigo: modalidad === "Global" ? null : detalle.codigo ?? null,
-                    cantidad: modalidad === "Global"
-                        ? Math.max(1, detalle.cantidad || 1)
+                    cantidad: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
+                        ? 1
                         : detalle.cantidad,
-                    precioUnitario: modalidad === "Global" ? 0 : detalle.precioUnitario,
+                    precioUnitario: modalidad === "Global" || detalle.tipoDetalle === "Actividad"
+                        ? 0
+                        : detalle.precioUnitario,
                     descuentoPorcentaje: 0,
                     notas: detalle.notas || null
                 }))
@@ -565,134 +553,139 @@ function CotizacionNuevaPage() {
                     {/* Detalles */}
                     <section className="cotizacion-form-card">
 
-                            <div className="cotizacion-section-heading cotizacion-detalles-heading">
+                        <div className="cotizacion-section-heading cotizacion-detalles-heading">
 
-                                <div>
-                                    <h3>Detalle de la cotización</h3>
-                                    <p>
-                                        {modalidad === "Global"
-                                            ? "Registra las actividades descriptivas incluidas en el precio global."
-                                            : "Agrega las actividades, productos o servicios."}
-                                    </p>
-                                </div>
+                            <div>
+                                <h3>Detalle de la cotización</h3>
+                                <p>
+                                    {modalidad === "Global"
+                                        ? "Registra las actividades descriptivas incluidas en el precio global."
+                                        : "Agrega las actividades, productos o servicios."}
+                                </p>
+                            </div>
 
+                            <div className="d-flex flex-wrap gap-2">
                                 <button
                                     type="button"
                                     className="btn-cotizacion-agregar"
-                                    onClick={agregarDetalle}
+                                    onClick={() => agregarDetalle("Actividad")}
                                 >
-                                    + Agregar detalle
+                                    + Agregar actividad
                                 </button>
 
+                                {modalidad === "Desglosada" && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="btn-cotizacion-agregar"
+                                            onClick={() => agregarDetalle("Producto")}
+                                            disabled={productos.length === 0}
+                                            title={productos.length === 0 ? "No existen productos activos en el catálogo" : "Agregar producto"}
+                                        >
+                                            + Agregar producto
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-cotizacion-agregar"
+                                            onClick={() => agregarDetalle("Servicio")}
+                                        >
+                                            + Agregar servicio
+                                        </button>
+                                    </>
+                                )}
                             </div>
 
-                            {detalles.length === 0 ? (
+                        </div>
 
-                                <div className="cotizacion-detalles-vacio">
-                                    <strong>No hay detalles agregados</strong>
-                                    <span>
-                                        Utiliza el botón para agregar el primer concepto.
-                                    </span>
-                                </div>
+                        {detalles.length === 0 ? (
 
-                            ) : (
+                            <div className="cotizacion-detalles-vacio">
+                                <strong>No hay detalles agregados</strong>
+                                <span>
+                                    Utiliza el botón para agregar el primer concepto.
+                                </span>
+                            </div>
 
-                                <div className="cotizacion-detalles-lista">
+                        ) : (
 
-                                    {detalles.map((detalle, indice) => (
+                            <div className="cotizacion-detalles-lista">
 
-                                        <div
-                                            className="cotizacion-detalle-item"
-                                            key={indice}
-                                        >
+                                {detalles.map((detalle, indice) => (
 
-                                            <div className="cotizacion-detalle-top">
+                                    <div
+                                        className="cotizacion-detalle-item"
+                                        key={indice}
+                                    >
 
-                                                <strong>Detalle {indice + 1}</strong>
+                                        <div className="cotizacion-detalle-top">
 
-                                                <button
-                                                    type="button"
-                                                    className="btn-cotizacion-eliminar"
-                                                    onClick={() => eliminarDetalle(indice)}
-                                                    aria-label={`Eliminar detalle ${indice + 1}`}
-                                                >
-                                                    Eliminar
-                                                </button>
+                                            <strong>Detalle {indice + 1}</strong>
 
+                                            <button
+                                                type="button"
+                                                className="btn-cotizacion-eliminar"
+                                                onClick={() => eliminarDetalle(indice)}
+                                                aria-label={`Eliminar detalle ${indice + 1}`}
+                                            >
+                                                Eliminar
+                                            </button>
+
+                                        </div>
+
+                                        <div className="cotizacion-form-grid">
+
+                                            <div className="cotizacion-field">
+                                                <label>Tipo</label>
+                                                <input type="text" value={detalle.tipoDetalle} readOnly />
                                             </div>
 
-                                            <div className="cotizacion-form-grid">
+                                            {modalidad === "Desglosada" && detalle.tipoDetalle === "Producto" && (
 
-                                                {modalidad === "Global" ? (
-                                                    <div className="cotizacion-field">
-                                                        <label>Tipo de detalle</label>
-                                                        <input type="text" value="Actividad" readOnly />
-                                                    </div>
-                                                ) : (
-                                                    <div className="cotizacion-field">
-                                                        <label>Tipo de detalle *</label>
-                                                        <select
-                                                            value={detalle.tipoDetalle}
-                                                            onChange={e =>
-                                                                cambiarTipoDetalle(
-                                                                    indice,
-                                                                    e.target.value as TipoDetalleCotizacion
-                                                                )
-                                                            }
-                                                        >
-                                                            <option value="Actividad">Actividad</option>
-                                                            <option value="Producto">Producto</option>
-                                                            <option value="Servicio">Servicio</option>
-                                                        </select>
-                                                    </div>
-                                                )}
+                                                <div className="cotizacion-field">
+                                                    <label>Producto *</label>
 
-                                                {modalidad === "Desglosada" && detalle.tipoDetalle === "Producto" && (
-
-                                                    <div className="cotizacion-field">
-                                                        <label>Producto *</label>
-
-                                                        <select
-                                                            value={detalle.productoId ?? ""}
-                                                            onChange={e =>
-                                                                seleccionarProducto(indice, e.target.value)
-                                                            }
-                                                        >
-                                                            <option value="">
-                                                                Seleccione un producto
-                                                            </option>
-
-                                                            {productos.map(producto => (
-                                                                <option
-                                                                    key={producto.id}
-                                                                    value={producto.id}
-                                                                >
-                                                                    {producto.codigo} - {producto.nombre}
-                                                                </option>
-                                                            ))}
-
-                                                        </select>
-                                                    </div>
-
-                                                )}
-
-                                                <div className="cotizacion-field cotizacion-field-full">
-                                                    <label>Descripción *</label>
-
-                                                    <input
-                                                        type="text"
-                                                        value={detalle.descripcion}
+                                                    <select
+                                                        value={detalle.productoId ?? ""}
                                                         onChange={e =>
-                                                            actualizarDetalle(indice, {
-                                                                descripcion: e.target.value
-                                                            })
+                                                            seleccionarProducto(indice, e.target.value)
                                                         }
-                                                        placeholder="Descripción del concepto"
-                                                        maxLength={500}
-                                                        required
-                                                    />
+                                                    >
+                                                        <option value="">
+                                                            Seleccione un producto
+                                                        </option>
+
+                                                        {productos.map(producto => (
+                                                            <option
+                                                                key={producto.id}
+                                                                value={producto.id}
+                                                            >
+                                                                {producto.codigo} - {producto.nombre}
+                                                            </option>
+                                                        ))}
+
+                                                    </select>
                                                 </div>
 
+                                            )}
+
+                                            <div className="cotizacion-field cotizacion-field-full">
+                                                <label>Descripción *</label>
+
+                                                <input
+                                                    type="text"
+                                                    value={detalle.descripcion}
+                                                    onChange={e =>
+                                                        actualizarDetalle(indice, {
+                                                            descripcion: e.target.value
+                                                        })
+                                                    }
+                                                    placeholder="Descripción del concepto"
+                                                    maxLength={500}
+                                                    required
+                                                />
+                                            </div>
+
+                                            {detalle.tipoDetalle !== "Actividad" && (
                                                 <div className="cotizacion-field">
                                                     <label>Unidad de medida</label>
 
@@ -708,7 +701,9 @@ function CotizacionNuevaPage() {
                                                         maxLength={50}
                                                     />
                                                 </div>
+                                            )}
 
+                                            {detalle.tipoDetalle !== "Actividad" && (
                                                 <div className="cotizacion-field">
                                                     <label>Cantidad *</label>
 
@@ -729,7 +724,9 @@ function CotizacionNuevaPage() {
                                                         <small>Se registra como 1 para cumplir la validación del sistema.</small>
                                                     )}
                                                 </div>
+                                            )}
 
+                                            {detalle.tipoDetalle !== "Actividad" && (
                                                 <div className="cotizacion-field">
                                                     <label>Precio unitario *</label>
 
@@ -751,16 +748,17 @@ function CotizacionNuevaPage() {
                                                         />
                                                     </div>
                                                 </div>
-
-                                            </div>
+                                            )}
 
                                         </div>
 
-                                    ))}
+                                    </div>
 
-                                </div>
+                                ))}
 
-                            )}
+                            </div>
+
+                        )}
 
                     </section>
 
