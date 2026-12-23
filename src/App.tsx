@@ -78,15 +78,15 @@ function LoginPage() {
                     <div className="brand-content">
 
                         <img
-                            src="/images/vq-construction-logo.png"
-                            alt="VQ-Construction"
+                            src="/images/Logotipo.png"
+                            alt="V & D - Construction"
                             className="brand-logo"
                         />
 
                         <div className="brand-message">
 
                             <span className="brand-label">
-                                VQ-CONSTRUCTION
+                                V & D - CONSTRUCTION
                             </span>
 
                             <h1>Building your vision.</h1>
@@ -207,7 +207,7 @@ function LoginPage() {
                             <div className="login-divider"></div>
 
                             <p>
-                                © {new Date().getFullYear()} VQ-Construction
+                                © {new Date().getFullYear()} V & D - Construction
                             </p>
 
                             <span>
