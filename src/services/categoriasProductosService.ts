@@ -5,10 +5,15 @@ import type {
     CategoriaProductoRespuestaDto
 } from '../models/CategoriaProducto'
 
+import { sessionService } from './sessionService'
+
 // Dirección base de la API.
 const API_URL = import.meta.env.VITE_API_URL
 
-// Encabezados para las solicitudes protegidas.
+// ============================================================
+// ENCABEZADOS PARA LAS SOLICITUDES PROTEGIDAS
+// ============================================================
+
 function obtenerEncabezados(token: string) {
     return {
         'Content-Type': 'application/json',
@@ -16,8 +21,25 @@ function obtenerEncabezados(token: string) {
     }
 }
 
-// Procesar las respuestas de la API.
+// ============================================================
+// PROCESAR LAS RESPUESTAS DE LA API
+// ============================================================
+
 async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
+
+    // Detectar si el backend informa que la sesión no es válida.
+    if (respuesta.status === 401) {
+
+        // Eliminar los datos de la sesión anterior.
+        sessionService.cerrarSesion()
+
+        // Redirigir a la pantalla de sesión finalizada.
+        window.location.replace('/sesion-expirada')
+
+        throw new Error(
+            'La sesión ha finalizado. Inicia sesión nuevamente.'
+        )
+    }
 
     if (!respuesta.ok) {
 
@@ -46,10 +68,16 @@ async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
     return await respuesta.json() as T
 }
 
-// Servicio para administrar categorías de productos.
+// ============================================================
+// SERVICIO PARA ADMINISTRAR CATEGORÍAS DE PRODUCTOS
+// ============================================================
+
 export const categoriasProductosService = {
 
-    // Consultar todas las categorías.
+    // ========================================================
+    // CONSULTAR TODAS LAS CATEGORÍAS
+    // ========================================================
+
     async listar(token: string): Promise<CategoriaProductoRespuestaDto[]> {
 
         const respuesta = await fetch(
@@ -63,7 +91,10 @@ export const categoriasProductosService = {
         return manejarRespuesta<CategoriaProductoRespuestaDto[]>(respuesta)
     },
 
-    // Consultar una categoría por su identificador.
+    // ========================================================
+    // CONSULTAR CATEGORÍA POR IDENTIFICADOR
+    // ========================================================
+
     async obtenerPorId(
         id: number,
         token: string
@@ -80,7 +111,10 @@ export const categoriasProductosService = {
         return manejarRespuesta<CategoriaProductoRespuestaDto>(respuesta)
     },
 
-    // Registrar una categoría.
+    // ========================================================
+    // REGISTRAR CATEGORÍA
+    // ========================================================
+
     async crear(
         categoria: CategoriaProductoCrearDto,
         token: string
@@ -98,7 +132,10 @@ export const categoriasProductosService = {
         return manejarRespuesta<CategoriaProductoRespuestaDto>(respuesta)
     },
 
-    // Actualizar una categoría.
+    // ========================================================
+    // ACTUALIZAR CATEGORÍA
+    // ========================================================
+
     async actualizar(
         id: number,
         categoria: CategoriaProductoActualizarDto,
@@ -117,7 +154,10 @@ export const categoriasProductosService = {
         return manejarRespuesta<CategoriaProductoRespuestaDto>(respuesta)
     },
 
-    // Activar o desactivar una categoría.
+    // ========================================================
+    // ACTIVAR O DESACTIVAR CATEGORÍA
+    // ========================================================
+
     async cambiarEstado(
         id: number,
         estado: boolean,

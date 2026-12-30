@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router'
 
 import Dashboard from './pages/Dashboard'
@@ -12,14 +12,17 @@ import CotizacionNuevaPage from './pages/Cotizaciones/CotizacionNuevaPage'
 import CotizacionDetallePage from './pages/Cotizaciones/CotizacionDetallePage'
 import CotizacionEditarPage from './pages/Cotizaciones/CotizacionEditarPage'
 
+import SesionExpirada from './pages/Sesion/SesionExpirada'
+
 import MainLayout from './layouts/MainLayout'
 import { authService } from './services/authService'
+import { sessionService } from './services/sessionService'
 
 import './App.css'
 
-// =============================================
+// ============================================================
 // PANTALLA DE LOGIN
-// =============================================
+// ============================================================
 
 function LoginPage() {
 
@@ -31,7 +34,10 @@ function LoginPage() {
     const [cargando, setCargando] = useState(false)
     const [error, setError] = useState('')
 
-    // Procesar el ingreso al sistema.
+    // ========================================================
+    // PROCESAR EL INGRESO AL SISTEMA
+    // ========================================================
+
     const manejarIngreso = async (event: FormEvent<HTMLFormElement>) => {
 
         event.preventDefault()
@@ -63,7 +69,9 @@ function LoginPage() {
             )
 
         } finally {
+
             setCargando(false)
+
         }
     }
 
@@ -226,24 +234,120 @@ function LoginPage() {
     )
 }
 
-// =============================================
+// ============================================================
+// CONTROL AUTOMÁTICO DE EXPIRACIÓN DE SESIÓN
+// ============================================================
+
+function ControlSesion() {
+
+    const navigate = useNavigate()
+
+    useEffect(() => {
+
+        // Verificar si el token ya venció.
+        const verificarSesion = () => {
+
+            if (sessionService.estaVencido()) {
+
+                // Eliminar los datos de la sesión.
+                sessionService.cerrarSesion()
+
+                // Mostrar la pantalla de sesión expirada.
+                navigate('/sesion-expirada', { replace: true })
+
+            }
+        }
+
+        // Obtener la fecha de expiración del JWT.
+        const expiracion = sessionService.obtenerFechaExpiracion()
+
+        if (expiracion === null) {
+
+            verificarSesion()
+            return
+
+        }
+
+        // Calcular el tiempo restante de sesión.
+        const tiempoRestante = expiracion - Date.now()
+
+        if (tiempoRestante <= 0) {
+
+            verificarSesion()
+            return
+
+        }
+
+        // Programar la verificación al momento de expiración.
+        const temporizador = window.setTimeout(
+            verificarSesion,
+            tiempoRestante
+        )
+
+        // Verificar también cuando el usuario regresa a la pestaña.
+        const controlarVisibilidad = () => {
+
+            if (document.visibilityState === 'visible') {
+                verificarSesion()
+            }
+
+        }
+
+        document.addEventListener(
+            'visibilitychange',
+            controlarVisibilidad
+        )
+
+        // Limpiar temporizador y evento al desmontar.
+        return () => {
+
+            window.clearTimeout(temporizador)
+
+            document.removeEventListener(
+                'visibilitychange',
+                controlarVisibilidad
+            )
+
+        }
+
+    }, [navigate])
+
+    return null
+}
+
+// ============================================================
 // PROTECCIÓN DE RUTAS
-// =============================================
+// ============================================================
 
 function RutaProtegida() {
 
     const token = localStorage.getItem('mvqr_token')
 
+    // Si no existe token, regresar al Login.
     if (!token) {
         return <Navigate to="/" replace />
     }
 
-    return <MainLayout />
+    // Si el token venció, cerrar sesión y mostrar aviso.
+    if (sessionService.estaVencido()) {
+
+        sessionService.cerrarSesion()
+
+        return <Navigate to="/sesion-expirada" replace />
+
+    }
+
+    return (
+        <>
+            <ControlSesion />
+            <MainLayout />
+        </>
+    )
 }
 
-// =============================================
+// ============================================================
 // APLICACIÓN PRINCIPAL Y RUTAS
-// =============================================
+// ============================================================
 
 function App() {
 
@@ -251,7 +355,16 @@ function App() {
         <Routes>
 
             {/* Pantalla de acceso */}
-            <Route path="/" element={<LoginPage />} />
+            <Route
+                path="/"
+                element={<LoginPage />}
+            />
+
+            {/* Pantalla de sesión expirada */}
+            <Route
+                path="/sesion-expirada"
+                element={<SesionExpirada />}
+            />
 
             {/* Estructura protegida de la aplicación */}
             <Route element={<RutaProtegida />}>

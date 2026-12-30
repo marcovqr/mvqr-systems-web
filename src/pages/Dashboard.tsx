@@ -1,91 +1,157 @@
 
-import { Link } from 'react-router'
-import './Dashboard.css'
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+
+import { dashboardService } from '../services/dashboardService';
+import type { DashboardResumenDto } from '../models/Dashboard';
+
+import './Dashboard.css';
+
+// ============================================================
+// MVQR SYSTEMS
+// DASHBOARD PRINCIPAL
+// ============================================================
 
 function Dashboard() {
+
+    // ========================================================
+    // ESTADOS
+    // ========================================================
+
+    const [resumen, setResumen] = useState<DashboardResumenDto | null>(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
+
+    // ========================================================
+    // CARGAR INFORMACIÓN DEL DASHBOARD
+    // ========================================================
+
+    useEffect(() => {
+
+        const cargarResumen = async () => {
+
+            try {
+                setCargando(true);
+                setError('');
+
+                const datos = await dashboardService.obtenerResumen();
+
+                setResumen(datos);
+
+            } catch (error) {
+
+                setError(
+                    error instanceof Error
+                        ? error.message
+                        : 'No fue posible cargar el Dashboard.'
+                );
+
+            } finally {
+                setCargando(false);
+            }
+        };
+
+        void cargarResumen();
+
+    }, []);
+
+    // ========================================================
+    // PRESENTACIÓN
+    // ========================================================
 
     return (
         <div className="dashboard-content">
 
-            {/* =====================================
-                ENCABEZADO DEL RESUMEN
-            ===================================== */}
+            {/* ENCABEZADO */}
 
             <div className="content-heading">
-
                 <div>
                     <h2>Resumen general</h2>
-
-                    <p>
-                        Conoce el estado actual de tu negocio.
-                    </p>
+                    <p>Conoce el estado actual de tu negocio.</p>
                 </div>
 
                 <span className="dashboard-date">
                     Panel de control
                 </span>
-
             </div>
 
-            {/* =====================================
-                INDICADORES PRINCIPALES
-            ===================================== */}
+            {/* MENSAJE DE ERROR */}
+
+            {error && (
+                <div className="alert alert-danger" role="alert">
+                    {error}
+                </div>
+            )}
+
+            {/* INDICADORES PRINCIPALES */}
 
             <section className="dashboard-cards">
 
-                <div className="dashboard-card">
+                {/* CLIENTES */}
 
+                <div className="dashboard-card">
                     <div className="card-icon blue">♙</div>
 
                     <span>Clientes registrados</span>
 
-                    <strong>--</strong>
+                    <strong>
+                        {cargando
+                            ? '...'
+                            : resumen?.totalClientes ?? '--'}
+                    </strong>
 
-                    <small>Clientes en el sistema</small>
-
+                    <small>Clientes activos en el sistema</small>
                 </div>
 
-                <div className="dashboard-card">
+                {/* COTIZACIONES */}
 
+                <div className="dashboard-card">
                     <div className="card-icon orange">▤</div>
 
-                    <span>Cotizaciones pendientes</span>
+                    <span>Cotizaciones realizadas</span>
 
-                    <strong>--</strong>
+                    <strong>
+                        {cargando
+                            ? '...'
+                            : resumen?.totalCotizaciones ?? '--'}
+                    </strong>
 
-                    <small>Por revisar o aprobar</small>
-
+                    <small>
+                        Cotizaciones registradas, excepto anuladas
+                    </small>
                 </div>
 
-                <div className="dashboard-card">
+                {/* PROYECTOS */}
 
+                <div className="dashboard-card">
                     <div className="card-icon green">▧</div>
 
                     <span>Proyectos activos</span>
 
                     <strong>--</strong>
 
-                    <small>Proyectos en ejecución</small>
-
+                    <small>Módulo próximamente</small>
                 </div>
 
-                <div className="dashboard-card">
+                {/* PRODUCTOS Y SERVICIOS */}
 
+                <div className="dashboard-card">
                     <div className="card-icon purple">▣</div>
 
                     <span>Productos y servicios</span>
 
-                    <strong>--</strong>
+                    <strong>
+                        {cargando
+                            ? '...'
+                            : resumen?.totalProductos ?? '--'}
+                    </strong>
 
-                    <small>Elementos registrados</small>
-
+                    <small>Elementos activos en el catálogo</small>
                 </div>
 
             </section>
 
-            {/* =====================================
-                ACCESOS RÁPIDOS
-            ===================================== */}
+            {/* ACCESOS RÁPIDOS */}
 
             <section className="quick-access">
 
@@ -121,22 +187,17 @@ function Dashboard() {
 
             </section>
 
-            {/* =====================================
-                ACTIVIDAD RECIENTE
-            ===================================== */}
+            {/* ACTIVIDAD RECIENTE */}
 
             <section className="recent-activity">
 
                 <div className="activity-heading">
-
                     <div>
                         <h2>Actividad reciente</h2>
-
                         <p>
                             Últimos movimientos registrados en el sistema.
                         </p>
                     </div>
-
                 </div>
 
                 <div className="activity-empty">
@@ -145,7 +206,9 @@ function Dashboard() {
                         ▤
                     </div>
 
-                    <strong>No hay actividades registradas</strong>
+                    <strong>
+                        No hay actividades registradas
+                    </strong>
 
                     <span>
                         Aquí podrás consultar los últimos movimientos
@@ -157,7 +220,7 @@ function Dashboard() {
             </section>
 
         </div>
-    )
+    );
 }
 
-export default Dashboard
+export default Dashboard;

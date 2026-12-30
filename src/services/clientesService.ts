@@ -5,10 +5,15 @@ import type {
     ClienteRespuestaDto
 } from '../models/Cliente'
 
+import { sessionService } from './sessionService'
+
 // Dirección base de la API.
 const API_URL = import.meta.env.VITE_API_URL
 
-// Encabezados para las solicitudes protegidas.
+// ============================================================
+// ENCABEZADOS PARA SOLICITUDES PROTEGIDAS
+// ============================================================
+
 function obtenerEncabezados(token: string) {
     return {
         'Content-Type': 'application/json',
@@ -16,8 +21,24 @@ function obtenerEncabezados(token: string) {
     }
 }
 
-// Procesa las respuestas de la API.
+// ============================================================
+// PROCESAR RESPUESTAS DE LA API
+// ============================================================
+
 async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
+
+    // Si el backend devuelve 401, la sesión ya no es válida.
+    if (respuesta.status === 401) {
+
+        // Eliminar los datos de la sesión anterior.
+        sessionService.cerrarSesion()
+
+        // Redirigir a la pantalla de sesión finalizada.
+        window.location.replace('/sesion-expirada')
+
+        // Detener el procesamiento de esta solicitud.
+        throw new Error('La sesión ha finalizado. Inicia sesión nuevamente.')
+    }
 
     if (!respuesta.ok) {
 
@@ -40,7 +61,10 @@ async function manejarRespuesta<T>(respuesta: Response): Promise<T> {
     return await respuesta.json() as T
 }
 
-// Servicio para administrar clientes.
+// ============================================================
+// SERVICIO PARA ADMINISTRAR CLIENTES
+// ============================================================
+
 export const clientesService = {
 
     // Obtener todos los clientes.

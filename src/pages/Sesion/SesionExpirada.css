@@ -1,0 +1,102 @@
+
+/* ============================================================
+   MVQR SYSTEMS
+   PANTALLA DE SESIÓN FINALIZADA
+   ============================================================ */
+
+.sesion-expirada-page {
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: #f4f6f9;
+}
+
+.sesion-expirada-card {
+	width: 100%;
+	max-width: 480px;
+	padding: 48px 40px;
+	text-align: center;
+	background: #ffffff;
+	border: 1px solid #e8ebf0;
+	border-radius: 16px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07);
+}
+
+.sesion-expirada-icon {
+	width: 76px;
+	height: 76px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 24px;
+	border-radius: 50%;
+	background: #fff4e5;
+	color: #d97706;
+	font-size: 34px;
+}
+
+.sesion-expirada-label {
+	display: block;
+	margin-bottom: 12px;
+	color: #64748b;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 2px;
+}
+
+.sesion-expirada-card h1 {
+	margin-bottom: 20px;
+	color: #1e293b;
+	font-size: 28px;
+	font-weight: 700;
+}
+
+.sesion-expirada-card p {
+	margin-bottom: 12px;
+	color: #64748b;
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+.sesion-expirada-button {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 28px;
+	padding: 14px 20px;
+	border: none;
+	border-radius: 8px;
+	background: #2563eb;
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+	.sesion-expirada-button:hover {
+		background: #1d4ed8;
+	}
+
+.sesion-expirada-footer {
+	margin-top: 28px;
+	padding-top: 20px;
+	border-top: 1px solid #e8ebf0;
+	color: #94a3b8;
+	font-size: 12px;
+}
+
+@media (max-width: 576px) {
+
+	.sesion-expirada-card {
+		padding: 36px 24px;
+	}
+
+		.sesion-expirada-card h1 {
+			font-size: 24px;
+		}
+}

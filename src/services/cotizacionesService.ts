@@ -6,18 +6,21 @@ import type {
     CotizacionAnularDto
 } from "../models/Cotizacion";
 
+import { sessionService } from "./sessionService";
+
 // ============================================================
 // MVQR SYSTEMS
-// Servicio de Cotizaciones
+// SERVICIO DE COTIZACIONES
 // ============================================================
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-// ------------------------------------------------------------
-// Obtener token de autenticación
-// ------------------------------------------------------------
+// ============================================================
+// OBTENER TOKEN DE AUTENTICACIÓN
+// ============================================================
 
 const obtenerToken = (): string => {
+
     const token = localStorage.getItem("mvqr_token");
 
     if (!token) {
@@ -27,20 +30,42 @@ const obtenerToken = (): string => {
     return token;
 };
 
-// ------------------------------------------------------------
-// Configurar encabezados HTTP
-// ------------------------------------------------------------
+// ============================================================
+// CONFIGURAR ENCABEZADOS HTTP
+// ============================================================
 
 const obtenerHeaders = (): HeadersInit => ({
     "Content-Type": "application/json",
     "Authorization": `Bearer ${obtenerToken()}`
 });
 
-// ------------------------------------------------------------
-// Procesar respuestas y errores de la API
-// ------------------------------------------------------------
+// ============================================================
+// CONTROLAR SESIÓN NO AUTORIZADA
+// ============================================================
+
+const manejarSesionNoAutorizada = (): never => {
+
+    // Eliminar los datos de la sesión anterior.
+    sessionService.cerrarSesion();
+
+    // Redirigir a la pantalla de sesión finalizada.
+    window.location.replace("/sesion-expirada");
+
+    throw new Error(
+        "La sesión ha finalizado. Inicia sesión nuevamente."
+    );
+};
+
+// ============================================================
+// PROCESAR RESPUESTAS Y ERRORES DE LA API
+// ============================================================
 
 const procesarRespuesta = async <T>(respuesta: Response): Promise<T> => {
+
+    // Detectar sesión vencida o token no autorizado.
+    if (respuesta.status === 401) {
+        return manejarSesionNoAutorizada();
+    }
 
     if (respuesta.status === 204) {
         return undefined as T;
@@ -59,6 +84,7 @@ const procesarRespuesta = async <T>(respuesta: Response): Promise<T> => {
     }
 
     if (!respuesta.ok) {
+
         const mensaje =
             datos?.mensaje ||
             datos?.message ||
@@ -72,14 +98,14 @@ const procesarRespuesta = async <T>(respuesta: Response): Promise<T> => {
     return datos as T;
 };
 
-// ------------------------------------------------------------
-// Servicio de Cotizaciones
-// ------------------------------------------------------------
+// ============================================================
+// SERVICIO DE COTIZACIONES
+// ============================================================
 
 export const cotizacionesService = {
 
     // ========================================================
-    // Listar todas las cotizaciones
+    // LISTAR TODAS LAS COTIZACIONES
     // ========================================================
 
     listar: async (): Promise<CotizacionRespuestaDto[]> => {
@@ -93,7 +119,7 @@ export const cotizacionesService = {
     },
 
     // ========================================================
-    // Obtener una cotización por ID
+    // OBTENER UNA COTIZACIÓN POR ID
     // ========================================================
 
     obtenerPorId: async (id: number): Promise<CotizacionRespuestaDto> => {
@@ -107,7 +133,7 @@ export const cotizacionesService = {
     },
 
     // ========================================================
-    // Crear una nueva cotización
+    // CREAR UNA NUEVA COTIZACIÓN
     // ========================================================
 
     crear: async (
@@ -124,7 +150,7 @@ export const cotizacionesService = {
     },
 
     // ========================================================
-    // Actualizar una cotización existente
+    // ACTUALIZAR UNA COTIZACIÓN EXISTENTE
     // ========================================================
 
     actualizar: async (
@@ -142,7 +168,7 @@ export const cotizacionesService = {
     },
 
     // ========================================================
-    // Anular una cotización
+    // ANULAR UNA COTIZACIÓN
     // ========================================================
 
     anular: async (
@@ -163,7 +189,7 @@ export const cotizacionesService = {
     },
 
     // ========================================================
-    // Descargar PDF de una cotización
+    // DESCARGAR PDF DE UNA COTIZACIÓN
     // ========================================================
 
     descargarPdf: async (id: number): Promise<Blob> => {
@@ -177,6 +203,11 @@ export const cotizacionesService = {
                 }
             }
         );
+
+        // Detectar específicamente una sesión no autorizada.
+        if (respuesta.status === 401) {
+            return manejarSesionNoAutorizada();
+        }
 
         if (!respuesta.ok) {
 

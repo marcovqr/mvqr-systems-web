@@ -175,21 +175,21 @@
     font-weight: 700;
 }
 
-.dashboard-user div:last-child {
+.user-information {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.dashboard-user strong {
-    color: #344054;
-    font-size: 12px;
-}
+    .user-information strong {
+        color: #344054;
+        font-size: 12px;
+    }
 
-.dashboard-user span {
-    color: #8491a3;
-    font-size: 11px;
-}
+    .user-information span {
+        color: #8491a3;
+        font-size: 11px;
+    }
 
 /* ==============================
    CONTENIDO
@@ -525,3 +525,90 @@
     line-height: 1.6;
 }
 
+
+/* ============================================================
+   MVQR SYSTEMS
+   MENÚ DESPLEGABLE DEL USUARIO
+   ============================================================ */
+
+.user-profile-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+    .user-profile-button:hover {
+        background: rgba(0, 0, 0, 0.04);
+    }
+
+    .user-profile-button > i {
+        font-size: 13px;
+        color: #64748b;
+        margin-left: 4px;
+    }
+
+.user-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 1050;
+    width: 230px;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.user-dropdown-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+}
+
+    .user-dropdown-header strong {
+        color: #1e293b;
+        font-size: 14px;
+    }
+
+    .user-dropdown-header span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+.user-dropdown-divider {
+    height: 1px;
+    margin: 4px 0;
+    background: #e5e7eb;
+}
+
+.user-logout-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #dc2626;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .user-logout-button:hover {
+        background: #fef2f2;
+    }
+
+    .user-logout-button i {
+        font-size: 17px;
+    }
